@@ -1,0 +1,21 @@
+{
+  "name": "portrayed",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Draws a realistic switch front from pasted Cisco show output.",
+  "license": "MIT",
+  "author": "Slide",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "examples": "node scripts/examples.mjs",
+    "precache": "node scripts/precache.mjs",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "node --test \"tests/unit/*.test.js\"",
+    "test:e2e": "playwright test --project=chromium",
+    "test:e2e:all": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
