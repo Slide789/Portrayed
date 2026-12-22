@@ -54,6 +54,7 @@
               <label for="model" data-i18n="model.label">Model</label>
               <select id="model" class="input"></select>
             </div>
+            <button type="button" class="btn" id="export-open" aria-haspopup="dialog" data-i18n="export.open">Export</button>
             <button type="button" class="btn" id="edit-text" aria-controls="input" data-i18n="input.edit">Add or change text</button>
             <button type="button" class="btn" id="start-over" data-i18n="input.new">Start over</button>
           </div>
@@ -130,6 +131,25 @@
 
   <footer class="footer"><div class="wrap"><p data-i18n="app.disclaimer">Not affiliated with Cisco.</p><button type="button" class="link" data-privacy aria-haspopup="dialog" data-i18n="privacy.open">Privacy</button></div></footer>
 
+  <dialog id="export" aria-labelledby="export-title">
+    <h2 id="export-title" data-i18n="export.title">Export</h2>
+    <p data-i18n="export.secrets"></p>
+    <fieldset class="choices">
+      <legend data-i18n="export.hide">Leave out</legend>
+      <label><input type="checkbox" id="hide-hostname"> <span data-i18n="export.hostname">Host name</span></label>
+      <label><input type="checkbox" id="hide-addresses"> <span data-i18n="export.addresses">IP and MAC addresses</span></label>
+      <label><input type="checkbox" id="hide-descriptions"> <span data-i18n="export.descriptions">Descriptions</span></label>
+      <label><input type="checkbox" id="hide-vlan-names"> <span data-i18n="export.vlanNames">VLAN names</span></label>
+    </fieldset>
+    <p class="quiet" data-i18n="export.hideHint"></p>
+    <ul class="formats">
+      <li><button type="button" class="btn btn-primary" data-export="png" data-i18n="export.png">Picture (PNG)</button><span data-i18n="export.pngHint"></span></li>
+      <li><button type="button" class="btn btn-primary" data-export="svg" data-i18n="export.svg">Picture (SVG)</button><span data-i18n="export.svgHint"></span></li>
+      <li><button type="button" class="btn btn-primary" data-export="csv" data-i18n="export.csv">Port list (CSV)</button><span data-i18n="export.csvHint"></span></li>
+    </ul>
+    <p id="export-status" role="status"></p>
+    <button type="button" class="btn" id="export-close" data-i18n="app.close">Close</button>
+  </dialog>
   <dialog id="privacy" aria-labelledby="privacy-title">
     <h2 id="privacy-title" data-i18n="privacy.title">Privacy</h2>
     <p data-i18n="privacy.text"></p>

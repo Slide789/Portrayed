@@ -8,6 +8,7 @@ import { detectLanguage, getLanguage, onLanguageChange, setLanguage, t } from '.
 import { setupThemeSwitch } from './ui/theme.js';
 import { announce, toast } from './ui/announce.js';
 import { setupInput, showError } from './ui/input.js';
+import { setupExport } from './ui/export.js';
 import { SwitchView } from './ui/switch-view.js';
 import { showDetails } from './ui/details.js';
 import { showNotices, showTables, showUnknown, showVlans } from './ui/lists.js';
@@ -153,6 +154,7 @@ function showInput(open) {
 }
 
 setupInput({ onText: useText });
+setupExport(() => ({ sw: state.sw, model: state.model }));
 $('edit-text').addEventListener('click', () => {
   showInput($('input').hidden);
   if (!$('input').hidden) $('source').focus();
