@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { exampleText, openApp, openExample, paste, port } from './helpers.js';
+import { exampleText, openApp, openExample, paste, port, socket } from './helpers.js';
 
 test('pasting text draws the switch', async ({ page }) => {
   await openApp(page);
@@ -14,14 +14,14 @@ test('pasting text draws the switch', async ({ page }) => {
 test('a click on a port shows plain text and the original lines', async ({ page }) => {
   await openApp(page);
   await openExample(page, 'office');
-  await port(page, 'Gi1/0/19').click();
+  await socket(page, 'Gi1/0/19').click();
   const details = page.locator('#details');
   await expect(details).toContainText('Raum 2.10 Buchhaltung');
   await expect(details).toContainText('VLAN 20 (Verwaltung)');
   await expect(details).toContainText('VLAN 40 (Telefonie)');
   await expect(details.locator('.code')).toContainText('switchport access vlan 20');
   await expect(port(page, 'Gi1/0/19')).toHaveAttribute('aria-pressed', 'true');
-  await port(page, 'Gi1/0/5').click();
+  await socket(page, 'Gi1/0/5').click();
   await expect(details).toContainText('That only means that nothing answers at the moment');
 });
 
@@ -127,9 +127,9 @@ test('works at 400 px width', async ({ page }) => {
     await openExample(page, 'office');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(400);
     // Ports stay large enough to tap; the front scrolls sideways instead.
-    const box = await port(page, 'Gi1/0/2').boundingBox();
+    const box = await socket(page, 'Gi1/0/2').boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(34);
-    await port(page, 'Te1/1/2').click();
+    await socket(page, 'Te1/1/2').click();
     await expect(page.locator('.details-port')).toContainText('Te1/1/2');
     await page.evaluate(() => localStorage.clear());
   }
@@ -147,4 +147,27 @@ test('language and colour scheme are switched and remembered, pasted text is not
   await expect(page.locator('#input-title')).toHaveText('Ausgabe deines Switches einfügen');
   await expect(page.locator('#source')).toHaveValue('');
   expect(await page.evaluate(() => Object.keys(localStorage).sort())).toEqual(['portrayed.lang', 'portrayed.theme']);
+});
+
+test('the front follows the real model, and models without a source say so', async ({ page }) => {
+  await openApp(page);
+  await paste(page, 'interface GigabitEthernet1/0/1\n switchport access vlan 10\n');
+  const left = async () => (await socket(page, 'Gi1/0/1').boundingBox()).x;
+  await page.selectOption('#model', 'C9300-48P');
+  const start = await left();
+  await page.selectOption('#model', 'C9300-24P');
+  expect(await left()).toBeGreaterThan(start + 200);
+  await expect(page.locator('#notices')).not.toContainText('neutral');
+  await page.selectOption('#model', 'C3850-24T');
+  await expect(page.locator('#notices')).toContainText('neutral');
+});
+
+test('a small screen starts at the first port, not at a blank panel', async ({ page }) => {
+  await page.setViewportSize({ width: 400, height: 860 });
+  await openApp(page);
+  await paste(page, 'interface GigabitEthernet1/0/1\n switchport access vlan 10\n');
+  await page.selectOption('#model', 'C9300-24P');
+  const box = await socket(page, 'Gi1/0/1').boundingBox();
+  expect(box.x).toBeGreaterThan(0);
+  expect(box.x + box.width).toBeLessThan(400);
 });

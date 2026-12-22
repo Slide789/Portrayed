@@ -1,6 +1,6 @@
 // Port counts of common Cisco Catalyst access switches, taken from Cisco's
-// data sheets and hardware installation guides. They only decide how many
-// sockets the picture has and where they sit; the front stays a generic one.
+// data sheets and hardware installation guides. They decide how many sockets
+// the picture has; fronts.js describes where they sit.
 //
 // To add a model: [part numbers without the WS- prefix, downlinks, uplinks].
 // Part numbers separated by spaces share the same layout. Options:
@@ -24,8 +24,8 @@ const FAMILIES = [
     ['C2960-48TC', 48, 2],
     ['C2960-48PST', 48, 4],
     ['C2960-24-S', 24, 0],
-    ['C2960G-24TC', 24, 4],
-    ['C2960G-48TC', 48, 4],
+    ['C2960G-24TC', 20, 4],
+    ['C2960G-48TC', 44, 4],
   ]],
   ['Catalyst 2960-Plus', [
     ['C2960+24TC C2960+24PC C2960+24LC', 24, 2],
@@ -131,14 +131,6 @@ export const MODELS = FAMILIES.flatMap(([family, rows]) => rows
   })))
   .sort((a, b) => a.down - b.down || a.id.localeCompare(b.id)));
 
-/**
- * Models whose drawing was compared with the front panel figures in Cisco's
- * hardware installation guides. All others have the right number of ports, but
- * their arrangement is generic, and the app says so.
- */
-const CHECKED = new Set([]);
-
-export const isChecked = (model) => CHECKED.has(model.id);
 
 const byId = new Map(MODELS.map((m) => [m.id, m]));
 

@@ -1,7 +1,7 @@
 // The lists around the picture: VLANs, ports, other interfaces, notices and
 // lines that were not understood.
 import { t } from '../i18n.js';
-import { isChecked } from '../core/models.js';
+import { isDocumented } from '../core/fronts.js';
 import { $, el } from './dom.js';
 import { modeText, vlanText } from './words.js';
 
@@ -65,7 +65,7 @@ export function showNotices(sw, fronts, chosenModel) {
   if (sw.ignoredCommands.length) list.push(t('notice.ignored', { commands: sw.ignoredCommands.join(', ') }));
   const misfit = fronts.find((f) => !f.modelFits);
   if (misfit) list.push(t('model.misfit', { model: misfit.model.id }));
-  const unchecked = [...new Set(fronts.filter((f) => f.model && f.modelFits && !isChecked(f.model)).map((f) => f.model.id))];
+  const unchecked = [...new Set(fronts.filter((f) => f.model && f.modelFits && !isDocumented(f.model)).map((f) => f.model.id))];
   if (unchecked.length) list.push(t('model.unchecked', { model: unchecked.join(', ') }));
   const absent = fronts.flatMap((f) => [...f.down, ...f.up]).filter((s) => !s.port).length;
   if (absent) list.push(t('model.added', { model: chosenModel || fronts.find((f) => f.model)?.model.id, n: absent }));

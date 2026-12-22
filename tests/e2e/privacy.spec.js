@@ -40,7 +40,7 @@ test('pasted text is never treated as markup', async ({ page }) => {
   await openApp(page);
   const attack = '<img src=x onerror=window.hacked=1>';
   await paste(page, `hostname ${attack.replaceAll(' ', '/')}\nvlan 10\n name ${attack}\ninterface Gi1/0/1\n description ${attack}\n switchport access vlan 10\n ${attack}\n`);
-  await page.click('[data-port]');
+  await page.click('[data-port] .port-hit');
   await expect(page.locator('.details-name')).toHaveText(attack);
   await expect(page.locator('main img')).toHaveCount(0);
   expect(await page.evaluate(() => window.hacked)).toBeUndefined();
@@ -55,7 +55,7 @@ test('no request leaves the origin, and the security policy causes no errors', a
   for (const name of ['office', 'lab', 'capture']) {
     await page.click(`[data-example=${name}]`);
     await expect(page.locator('#result')).toBeVisible();
-    await page.locator('[data-port]').first().click();
+    await page.locator('[data-port] .port-hit').first().click();
     await page.click('#start-over');
   }
   expect(foreign).toEqual([]);

@@ -80,7 +80,8 @@ test('the model list is consistent', () => {
     assert.ok(m.down >= 8 && m.down <= 48, m.id);
     // The port count is part of the name of nearly every model.
     const count = /-(?:SM-)?(?:\d+X)?(\d+)|\+(\d+)/.exec(m.id);
-    assert.equal(Number(count[1] ?? count[2]), m.down, m.id);
+    // On the 2960G the uplinks are part of that count.
+    assert.equal(Number(count[1] ?? count[2]), m.id.startsWith('C2960G') ? m.down + m.up : m.down, m.id);
     const uplinks = /-(\d)[GXYQ]$/.exec(m.id);
     if (uplinks) assert.equal(Number(uplinks[1]), m.up, m.id);
     assert.equal(getModel(m.id), m);

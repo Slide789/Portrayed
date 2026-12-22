@@ -54,6 +54,17 @@ export class SwitchView {
     const start = this.find(selected) ?? this.ports[0];
     start?.setAttribute('tabindex', '0');
     this.showKey(fronts);
+    this.skipBlankPanels();
+  }
+
+  /** On small screens, 24-port models would otherwise start with bare metal. */
+  skipBlankPanels() {
+    for (const shelf of this.rack.children) {
+      const first = shelf.querySelector('[data-port] .port-hit');
+      if (!first || shelf.scrollWidth <= shelf.clientWidth) continue;
+      const [a, b] = [first.getBoundingClientRect(), shelf.getBoundingClientRect()];
+      if (a.right > b.right) shelf.scrollLeft += a.left - b.left - 24;
+    }
   }
 
   /** What the sockets mean, with numbers. Each entry highlights its ports. */
@@ -124,7 +135,8 @@ export class SwitchView {
     if (key === 'Home') return this.ports[0];
     if (key === 'End') return this.ports.at(-1);
     if (!direction) return undefined;
-    const center = (n) => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    // The light of a port may sit away from its socket, so measure the socket.
+    const center = (n) => { const r = n.querySelector('.port-hit').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
     const [x, y] = center(node);
     let best = null;
     let bestScore = Infinity;

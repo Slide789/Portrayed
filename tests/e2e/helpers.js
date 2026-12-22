@@ -30,3 +30,5 @@ export async function paste(page, text) {
 }
 
 export const port = (page, id) => page.locator(`#rack [data-port="${id}"]`);
+/** The socket itself. The light of a port can sit elsewhere on the front. */
+export const socket = (page, id) => port(page, id).locator('.port-hit').first();

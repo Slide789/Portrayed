@@ -15,7 +15,7 @@ export default {
   'app.update': 'Eine neue Version ist verfügbar.',
   'app.reload': 'Neu laden',
   'app.close': 'Schließen',
-  'app.disclaimer': 'Nicht mit Cisco verbunden (not affiliated with Cisco). Cisco und Catalyst sind Marken von Cisco Systems, Inc. Die Front ist eine allgemeine Zeichnung, kein Abbild eines bestimmten Modells.',
+  'app.disclaimer': 'Nicht mit Cisco verbunden (not affiliated with Cisco). Cisco und Catalyst sind Marken von Cisco Systems, Inc. Die Fronten sind eigene Zeichnungen, keine Bilder von Cisco.',
   'theme.label': 'Farbschema',
   'theme.system': 'Wie System',
   'theme.light': 'Hell',
@@ -69,7 +69,7 @@ export default {
   'model.autoFound': 'Aus dem Text: {model}',
   'model.none': 'Nicht im Text',
   'model.added': (v) => `${v.model}: ${count(v.n, 'Port steht', 'Ports stehen')} nicht im Text und ${v.n === 1 ? 'ist' : 'sind'} mit Fragezeichen gezeichnet.`,
-  'model.unchecked': 'Die Portzahl von {model} stammt aus Ciscos Datenblättern. Die Anordnung auf der Front ist noch nicht mit dem echten Gerät abgeglichen.',
+  'model.unchecked': 'Für {model} zeigen die ausgewerteten Cisco-Unterlagen keine Front. Die Portzahl stimmt, die Anordnung ist nur neutral gezeichnet.',
   'model.misfit': 'Im Text stehen Ports, die {model} nicht hat. Das Bild richtet sich nach dem Text.',
 
   'notice.noStatus': 'Der Link-Zustand ist unbekannt. Ergänze die Ausgabe von „show interfaces status“, um zu sehen, welche Ports gerade verbunden sind.',

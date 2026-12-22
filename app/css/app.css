@@ -155,13 +155,15 @@ h4 { font-size: 1rem; }
 .port { cursor: pointer; }
 .port.is-absent { cursor: default; opacity: .6; }
 .port:focus { outline: none; }
-.port:hover .port-ring { fill: #FFFFFF; fill-opacity: .1; }
-.port.is-hit .port-ring { stroke: #FFFFFF; stroke-width: 2; }
-.port.is-via .port-ring { stroke: #FFFFFF; stroke-width: 2; stroke-dasharray: 4 3; }
+.front { --mark: #FFFFFF; --focus: #F7B7DF; }
+.front.is-light { --mark: #10161C; --focus: #A1126B; }
+.port:hover .port-ring { fill: var(--mark); fill-opacity: .1; }
+.port.is-hit .port-ring { stroke: var(--mark); stroke-width: 2; }
+.port.is-via .port-ring { stroke: var(--mark); stroke-width: 2; stroke-dasharray: 4 3; }
 .port.is-dim { opacity: .28; }
 .port.is-dim:hover, .port.is-dim:focus-visible, .port.is-dim.is-selected { opacity: 1; }
-.port.is-selected .port-ring { fill: #FFFFFF; fill-opacity: .18; stroke: #FFFFFF; stroke-width: 3; }
-.port:focus-visible .port-ring { stroke: #F7B7DF; stroke-width: 3.5; }
+.port.is-selected .port-ring { fill: var(--mark); fill-opacity: .18; stroke: var(--mark); stroke-width: 3; }
+.port:focus-visible .port-ring { stroke: var(--focus); stroke-width: 3.5; }
 
 .key { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
 .key-entry { display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; padding: .25rem .75rem .25rem .375rem; border: 1px solid transparent; border-radius: 6px; background: var(--surface); }
