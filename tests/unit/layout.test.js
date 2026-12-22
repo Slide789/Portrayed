@@ -74,12 +74,29 @@ test('finds the model in part numbers from the text', () => {
   assert.equal(id(undefined), null);
 });
 
+test('the faster name of an uplink cage stays with its cage', () => {
+  const sw = switchWith(range('Gi1/0/', 1, 16), range('Te1/0/', 1, 2));
+  const [front] = layoutFronts(sw, { model: 'C3560CX-12PD' });
+  assert.ok(front.modelFits);
+  assert.deepEqual(front.up.map((s) => [s.port, ...s.others].map((p) => p.id).sort()), [['Gi1/0/13'], ['Gi1/0/14'], ['Gi1/0/15', 'Te1/0/1'], ['Gi1/0/16', 'Te1/0/2']]);
+});
+
+test('an X2 slot shows two cages only while a converter is in use', () => {
+  const names = [...range('Gi0/', 1, 28), ...range('Te0/', 1, 2)];
+  const lines = (live) => names.map((n) => `${n.padEnd(10)}${''.padEnd(19)}${(live.includes(n) ? 'connected' : 'notconnect').padEnd(13)}1          a-full a-1000 1000BaseSX SFP`).join('\n');
+  const up = (...live) => layoutFronts(analyze(`Port      Name               Status       Vlan       Duplex  Speed Type\n${lines(live)}`), { model: 'C3560E-24TD' })[0].up;
+  assert.deepEqual(up('Te0/1').map((s) => s.port.id), ['Te0/1', 'Te0/2']);
+  assert.deepEqual(up('Te0/1', 'Gi0/27').map((s) => [s.n, s.port.id]), [[5, 'Te0/1'], [3, 'Gi0/27'], [4, 'Gi0/28']]);
+  const all = up('Gi0/26').flatMap((s) => [s.port, ...s.others]).map((p) => p.id);
+  assert.deepEqual(all.sort(), [...range('Gi0/', 25, 28), 'Te0/1', 'Te0/2']);
+});
+
 test('the model list is consistent', () => {
   assert.equal(new Set(MODELS.map((m) => m.id)).size, MODELS.length);
   for (const m of MODELS) {
-    assert.ok(m.down >= 8 && m.down <= 48, m.id);
+    assert.ok(m.down >= 7 && m.down <= 48, m.id);
     // The port count is part of the name of nearly every model.
-    const count = /-(?:SM-)?(?:\d+X)?(\d+)|\+(\d+)/.exec(m.id);
+    const count = /-(?:SM-|F)?(?:\d+X)?(\d+)|\+(\d+)/.exec(m.id);
     // On the 2960G the uplinks are part of that count.
     assert.equal(Number(count[1] ?? count[2]), m.id.startsWith('C2960G') ? m.down + m.up : m.down, m.id);
     const uplinks = /-(\d)[GXYQ]$/.exec(m.id);

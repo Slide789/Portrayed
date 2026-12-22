@@ -21,13 +21,16 @@ export function layoutFronts(sw, { model: chosen = null } = {}) {
   return members.map((member) => {
     const ports = front.filter((p) => p.member === member);
     const model = modelFor(sw, member, chosen);
-    let sides = model && splitSides(ports, model.down);
-    const modelFits = !model || (sides.up.every((s) => model.modular || s.n <= model.up) && sides.down.every((s) => s.n <= model.down));
+    let sides = model && splitSides(ports, model.down, model.bothNames ? model.up - 2 : 0);
+    const sockets = model?.x2 ? model.up * 2 : model?.up;
+    const modelFits = !model || (sides.up.every((s) => model.modular || s.n <= sockets) && sides.down.every((s) => s.n <= model.down));
     if (!model || !modelFits) sides = splitSides(ports, guessDownCount(ports));
-    const { down, up } = sides;
+    const { down } = sides;
+    let { up } = sides;
     if (model && modelFits) {
       fill(down, model.down);
-      fill(up, model.up);
+      if (model.x2) up = x2Slots(ports, model);
+      else fill(up, model.up);
     }
     return { member, model, modelFits, down, up };
   });
@@ -37,6 +40,25 @@ function fill(slots, count) {
   const used = new Set(slots.map((s) => s.n));
   for (let n = 1; n <= count; n++) if (!used.has(n)) slots.push({ n, port: null, others: [] });
   slots.sort((a, b) => a.n - b.n);
+}
+
+/**
+ * An X2 slot takes a 10-gigabit module (Te0/1) or a converter with two SFP
+ * cages (Gi0/25 and Gi0/26 in the upper slot of a 24-port switch). The
+ * configuration names all of them. The slot is drawn with two cages (n is 1 to
+ * 4) if one of those is in use, else as one opening (n is 5 or 6).
+ */
+function x2Slots(ports, { down, up }) {
+  const upper = (type, n) => ports.filter((p) => inMain(p) && (p.type === 'Te') === (type === 'Te') && p.port === n);
+  return Array.from({ length: up }, (_, bay) => {
+    const ten = upper('Te', bay + 1);
+    const cages = [1, 2].map((i) => ({ n: bay * 2 + i, ports: upper('Gi', down + bay * 2 + i) }));
+    const all = [...ten, ...cages.flatMap((c) => c.ports)];
+    if (!ten.some(isLive) && cages.some((c) => c.ports.some(isLive))) {
+      return cages.map((c, i) => ({ n: c.n, port: c.ports[0] ?? null, others: i === 0 ? ten : [] }));
+    }
+    return [{ n: 5 + bay, label: bay + 1, port: all[0] ?? null, others: all.slice(1) }];
+  }).flat();
 }
 
 const inMain = (p) => (p.module ?? 0) === 0;
@@ -65,7 +87,8 @@ function takenNumbers(ports) {
   return new Set(ports.filter((p) => inMain(p) && p.type === type).map((p) => p.port));
 }
 
-function splitSides(ports, downCount) {
+/** secondNames: ports of the faster type that count from 1 come after this many uplinks. */
+function splitSides(ports, downCount, secondNames = 0) {
   const type = mainType(ports);
   const taken = takenNumbers(ports);
   const down = new Map();
@@ -78,6 +101,7 @@ function splitSides(ports, downCount) {
     let n = port.port;
     if (isMain && port.port <= downCount) side = down;
     else if (isMain) n = port.port - downCount;
+    else if (inMain(port)) n = port.port + secondNames;
     if (!side.has(n)) side.set(n, []);
     side.get(n).push(port);
   }

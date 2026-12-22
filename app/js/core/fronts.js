@@ -13,6 +13,10 @@
 //   rows     2 (odd ports on top, even below) or 1 (all ports in the lower row)
 //   lead     blank width before the first group
 //   gap      space between the groups
+//   tail     blank width after the last group
+//   single   from this port on, each port has a column of its own (lower row)
+//   vents    'between' the groups or on 'top' of them
+//   inlet    the power inlet is on the front, right of the uplinks
 //   leds     where the port lights are: above, middle (between the rows), below
 //   side     parts left of the ports
 //   strip    parts in the strip above the ports
@@ -25,6 +29,8 @@
 
 const cage = (col, row = 1) => ({ kind: 'sfp', col, row });
 const jack = (col, row = 1) => ({ kind: 'rj45', col, row });
+const fiber = (col, row = 1) => ({ kind: 'fiber', col, row });
+const wide = (col, row = 1) => ({ kind: 'wide', col, row });
 const grid = (n, socket) => [socket(Math.floor((n - 1) / 2), (n - 1) % 2)];
 
 /** Sockets of uplink n. Two sockets mean: one port, use either of them. */
@@ -35,7 +41,17 @@ export const UPLINKS = {
   grid: (n) => grid(n, cage),
   spreadGrid: (n) => [cage(Math.floor((n - 1) / 2) * 1.3, (n - 1) % 2)],
   copper: (n) => [jack((n - 1) * 1.4)],
+  jacks: (n) => [jack(n - 1)],
+  fibers: (n) => [fiber(n - 1)],
+  farCopper: (n) => [jack((n - 1) * 2)],
+  wideRow: (n) => [wide((n - 1) * 6)],
+  wideStack: (n) => [wide(0, n - 1)],
+  // X2 slots, upper and lower: 1 to 4 are the cages of a converter, 5 and 6
+  // the slots themselves, see layout.js.
+  x2: (n) => (n > 4 ? [wide(0, n - 5)] : [cage(((n - 1) % 2) * 1.5 + 0.2, Math.floor((n - 1) / 2))]),
+  copperThenCages: (n) => (n <= 2 ? [jack((n - 1) * 1.4)] : n <= 4 ? [cage((n - 1) * 1.4)] : [jack((n - 1) * 1.4)]),
   dual: (n) => [cage((n - 1) * 1.4, 0), jack((n - 1) * 1.4, 1)],
+  dualSide: (n) => [jack((n - 1) * 3), cage((n - 1) * 3 + 1.3)],
   dualFour: (n) => { const col = [0, 1.5, 2.5, 4][n - 1]; return [cage(col, 0), jack(col, 1)]; },
   cagesOverCopper: (n) => (n <= 2 ? [cage((n - 1) * 1.4, 0)] : [jack((n - 3) * 1.4, 1)]),
   dualRow: (n) => [jack((n - 1) * 1.2), cage(1.4 + n)],
@@ -71,7 +87,87 @@ const c9300x = { ...c9300, strip: [...c9300.strip, 'usbC'] };
 // Hardware guide of the C9350
 const c9350 = { body: 'silver', grid: FOUR, leds: 'below', side: 'tag', strip: ['beacon', 'mode', 'leds', 'usbC', 'usbC'], module: true };
 
+// Hardware guide 2960_hg, 8-port switches
+const c2960small = { body: 'teal', grid: [8], rows: 1, leds: 'above', side: 'columnConsole', tail: 70, up: 'dualSide' };
+// Hardware guide hig2950_3 and Cisco's hardware view of the 2940, 2950, 3550
+const c2950 = { body: 'teal', leds: 'above', side: 'column' };
+const c2950wide = { ...c2950, grid: [6, 6], gap: 110, tail: 130, up: 'wideRow' };
+// Hardware guide 2960c_3560c_hig and the 2960-C data sheet
+const c2960c = { body: 'white', leds: 'above', side: 'compact' };
+const c2960cg = { ...c2960c, side: 'compactUsb', grid: [4, 4], rows: 1, up: 'dual', countOn: true };
+const pairs = (n) => ({ grid: Array(n).fill(1), gap: 10 });
+// Hardware guide b_2960cx-3560cx_hig and the data sheet c78-733229
+const cx = { body: 'silver', grid: [2, 2], gap: 18, leds: 'above', side: 'cx', countOn: true };
+// Hardware guide 3560hig and Cisco's hardware view
+const c3560 = { body: 'blue', leds: 'above', side: 'column' };
+const right24 = { grid: [6, 6], lead: 380, gap: 72 };
+const all48 = { grid: [8, 8, 8], gap: 22 };
+// Data sheets of the 3560-E and 3750-E, port numbers from their hardware guide
+const c3560e = { body: 'blue', grid: FOUR, leds: 'above', side: 'column', up: 'x2' };
+// Hardware guide 3750hig
+const c3750 = { body: 'silver', leds: 'above', side: 'column' };
+const centre24 = { grid: [6, 6], lead: 190, gap: 150 };
+// Hardware guide b-c9200cx-hig and the 9200CX architecture white paper
+const c9200cx = { body: 'white', leds: 'below', side: 'card', grid: [4], inlet: true };
+
 const FRONTS = [
+  [/^C2940-8TT$/, { ...c2950, side: 'lights', grid: [8], rows: 1, tail: 50, up: 'jacks' }],
+  [/^C2950-12$/, { ...c2950, grid: [8, 4], rows: 1, tail: 540 }],
+  [/^C2950-24$/, { ...c2950, grid: [8, 8, 8], rows: 1, tail: 60 }],
+  [/^C2950(C|SX)-24$/, { ...c2950, grid: [8, 8, 8], rows: 1, up: 'fibers' }],
+  [/^C2950T-24$/, { ...c2950, grid: [8, 8, 8], rows: 1, up: 'jacks' }],
+  [/^C2950G-12-EI$/, { ...c2950wide, grid: [6], tail: 480 }],
+  [/^C2950G-24-EI$|^C3550-24$/, c2950wide],
+  [/^C2950G-48-EI$|^C3550-48$/, { ...c2950, ...all48, up: 'wideStack' }],
+  [/^C2950SX-48-SI$/, { ...c2950, ...all48, up: 'fibers' }],
+  [/^C2950T-48-SI$/, { ...c2950, ...all48, up: 'jacks' }],
+  [/^C3550-24PWR$/, { ...c2950wide, tail: 340, up: 'wideStack' }],
+  [/^C3550-24-FX$/, { ...c2950, grid: [24], rows: 1, up: 'wideStack' }],
+  [/^C2970G-24T$/, { ...c2950, ...centre24, tail: 260, vents: 'between' }],
+  [/^C2970G-24TS$/, { ...c2950, ...centre24, tail: 60, vents: 'top', up: 'row' }],
+
+  [/^C(2960|3560)-8(TC|PC)$/, c2960small],
+  [/^C2960PD-8TT$/, { ...c2960small, up: 'jacks' }],
+  [/^C2960G-8TC$/, { ...c2960small, grid: [7], countOn: true }],
+  [/^C3560-12PC$/, { ...c2960small, grid: [6], rows: 2, tail: 160 }],
+  [/^C2960CPD-8/, { ...c2960c, grid: [8], rows: 1, up: 'copper' }],
+  [/^C(2960|3560)CG-8/, c2960cg],
+  [/^C3560CPD-8PT$/, { ...c2960cg, up: 'copper' }],
+  [/^C(2960|3560)C-8/, { ...c2960c, ...pairs(4), lead: 96, up: 'dual' }],
+  [/^C(2960|3560)C-12PC$/, { ...c2960c, ...pairs(6), up: 'dual' }],
+
+  [/^C(2960|3560)CX-8(TC|PC)$/, { ...cx, tail: 90, up: 'copperThenCages' }],
+  [/^C3560CX-8PT$/, { ...cx, tail: 90, up: 'copper' }],
+  [/^C3560CX-12/, { ...cx, grid: [2, 2, 2], up: 'copperThenCages' }],
+  [/^C3560CX-8XPD$/, { ...cx, grid: [1, 1, 1, 1, 1], gap: 24, tail: 40, single: 7, mgig: [7, 8], countOn: false, up: 'spread' }],
+
+  [/^C3560(V2)?-24/, { ...c3560, ...right24, up: 'spread' }],
+  [/^C3560G-24/, { ...c3560, ...right24, up: 'spreadGrid', countOn: true }],
+  [/^C3560(V2)?-48/, { ...c3560, ...all48, up: 'spreadGrid' }],
+  [/^C3560G-48/, { ...c3560, ...all48, up: 'spreadGrid', countOn: true }],
+  [/^C3560E-24/, half(c3560e)],
+  [/^C3560E-48/, c3560e],
+  [/^C3560E-12SD$/, { ...c3560e, grid: [4, 4, 4], rows: 1, lead: 200, gap: 50, tail: 190, vents: 'top' }],
+
+  [/^C3750(V2)?-24[TP]S$/, { ...c3750, ...right24, up: 'spread' }],
+  [/^C3750-24FS$/, { ...c3750, grid: [8, 8, 8], rows: 1, up: 'spread' }],
+  [/^C3750V2-24FS$/, { ...c3750, grid: [4, 4, 4], lead: 150, gap: 96, tail: 110, vents: 'between', up: 'spread' }],
+  [/^C3750G-12S$/, { ...c3750, grid: [4, 4, 4], rows: 1, lead: 440, tail: 30 }],
+  [/^C3750G-16TD$/, { ...c3750, grid: [8], lead: 190, tail: 330, vents: 'between', up: 'wideRow' }],
+  [/^C3750G-24T$/, { ...c3750, ...centre24, tail: 260, vents: 'between' }],
+  [/^C3750G-24TS$/, { ...c3750, ...centre24, tail: 60, vents: 'top', up: 'row', countOn: true }],
+  [/^C3750G-24(TS-[SE]1U|PS)$/, { ...c3750, ...right24, up: 'spreadGrid', countOn: true }],
+  [/^C3750(V2)?-48/, { ...c3750, ...all48, up: 'spreadGrid' }],
+  [/^C3750G-48/, { ...c3750, ...all48, up: 'spreadGrid', countOn: true }],
+  [/^C3750E-24/, half({ ...c3560e, body: 'silver' })],
+  [/^C3750E-48/, { ...c3560e, body: 'silver' }],
+
+  [/^C9200CX-8PT-2G$/, { ...c9200cx, tail: 240, up: 'farCopper', inlet: false }],
+  [/^C9200CX-8P-/, { ...c9200cx, tail: 56, up: 'copperThenCages' }],
+  [/^C9200CX-8UXG-/, { ...c9200cx, tail: 170, up: 'spread', mgig: [5, 8] }],
+  [/^C9200CX-12P-/, { ...c9200cx, grid: [6], up: 'copperThenCages' }],
+  [/^C9200CX-12T-/, { ...c9200cx, grid: [6], up: 'copperThenCages', inlet: false }],
+
   [/^C2960-24-S$/, half(c2960)],
   [/^C2960[-+]24(TC|PC|LC)$/, half({ ...c2960, up: 'dual' })],
   [/^C2960[-+]48TC$/, { ...c2960, up: 'dual' }],
@@ -82,9 +178,9 @@ const FRONTS = [
   [/^C2960G-48TC$/, { ...c2960, grid: [8, 8, 6], up: 'dualFour', countOn: true }],
 
   [/^C2960S-24(TS-L|PS)$/, half({ ...c2960s, up: 'row' })],
-  [/^C2960S-48(TS-L|LPS|FPS)$/, { ...c2960s, up: 'row' }],
-  [/^C2960S-24(TD|PD|TS-S)$/, half({ ...c2960s, up: 'spread' })],
-  [/^C2960S-48(TD|LPD|FPD|TS-S)$/, { ...c2960s, up: 'spread' }],
+  [/^C2960S-F?48(TS-L|LPS|FPS)$/, { ...c2960s, up: 'row' }],
+  [/^C2960S-(24(TD|PD|TS-S)|F24(TS-L|TS-S|PS))$/, half({ ...c2960s, up: 'spread' })],
+  [/^C2960S-(48(TD|LPD|FPD|TS-S)|F48TS-S)$/, { ...c2960s, up: 'spread' }],
 
   [/^C2960L-(SM-)?24/, half(c2960l)],
   [/^C2960L-(SM-)?48/, c2960l],
@@ -145,7 +241,7 @@ const FRONTS = [
   [/^C9350-48(TX|HX|HXN)$/, { ...c9350, leds: 'middle' }],
 ];
 
-const NEUTRAL = { body: 'graphite', leds: 'below', rows: 2, first: 0, lead: 0, gap: 14, strip: [], up: 'grid' };
+const NEUTRAL = { body: 'graphite', leds: 'below', rows: 2, first: 0, lead: 0, gap: 14, tail: 0, strip: [], up: 'grid' };
 
 const documented = (model) => (model ? FRONTS.find(([pattern]) => pattern.test(model.id))?.[1] ?? null : null);
 

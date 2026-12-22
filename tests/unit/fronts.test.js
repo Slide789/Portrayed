@@ -71,6 +71,25 @@ test('on the 2960G the shared ports are the last four of 24 and 48', () => {
   assert.equal(socketsOf('C2960G-48TC', range('Gi0/', 48)).at('Gi0/45').length, 2);
 });
 
+test('the 2960G-8TC has seven ports and one that is shared', () => {
+  const { at } = socketsOf('C2960G-8TC', range('Gi0/', 8));
+  assert.equal(at('Gi0/7').length, 1);
+  assert.equal(at('Gi0/8').length, 2);
+  assert.equal(at('Gi0/1')[0].y, at('Gi0/2')[0].y);
+});
+
+test('no two sockets of any model overlap', () => {
+  for (const model of MODELS) {
+    const sw = analyze('interface GigabitEthernet1/0/1\n!');
+    const tree = drawFront(layoutFronts(sw, { model: model.id })[0]);
+    const boxes = all(tree).filter((n) => n.attrs.class === 'port-hit').map((n) => n.attrs);
+    for (const [i, a] of boxes.entries()) {
+      assert.ok(a.x > 0 && a.x + a.width < tree.attrs.width, model.id);
+      for (const b of boxes.slice(i + 1)) assert.ok(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y, model.id);
+    }
+  }
+});
+
 test('network modules have one row of four or two rows', () => {
   const four = socketsOf('C9300-48P', [...range('Gi1/0/', 48), ...range('Gi1/1/', 4)]);
   assert.equal(four.at('Gi1/1/1')[0].y, four.at('Gi1/1/2')[0].y);

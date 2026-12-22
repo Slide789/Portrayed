@@ -6,6 +6,13 @@
 // Part numbers separated by spaces share the same layout. Options:
 //   sfp      the downlinks are SFP cages instead of RJ45 sockets
 //   copper   the uplinks are RJ45 sockets
+//   fiber    the downlinks are built-in fibre sockets
+//   fiberup  the uplinks are built-in fibre sockets
+//   gbic     the uplinks are GBIC slots
+//   x2       the uplinks are X2 slots. Each takes one 10-gigabit module, or a
+//            converter with two SFP cages that have port numbers of their own
+//   both     the last two uplinks have two names: Gi1/0/15 and Te1/0/1 are the
+//            same cage, depending on the speed of the module
 //   modular  the uplinks sit on a network module, so their number is not
 //            fixed: only the ones named in the pasted text are drawn
 const FAMILIES = [
@@ -17,13 +24,31 @@ const FAMILIES = [
     ['C1000-8T-2G C1000-8P-2G C1000-8FP-2G C1000-8T-E-2G C1000-8P-E-2G C1000-8FP-E-2G', 8, 2],
     ['C1000-16T-2G C1000-16P-2G C1000-16FP-2G C1000-16T-E-2G C1000-16P-E-2G', 16, 2],
   ]],
+  ['Catalyst 2940', [
+    ['C2940-8TT', 8, 1, 'copper'],
+  ]],
+  ['Catalyst 2950', [
+    ['C2950-12', 12, 0],
+    ['C2950-24', 24, 0],
+    ['C2950C-24', 24, 2, 'fiberup'],
+    ['C2950SX-24', 24, 2, 'fiberup'],
+    ['C2950T-24', 24, 2, 'copper'],
+    ['C2950G-12-EI', 12, 2, 'gbic'],
+    ['C2950G-24-EI', 24, 2, 'gbic'],
+    ['C2950G-48-EI', 48, 2, 'gbic'],
+    ['C2950SX-48-SI', 48, 2, 'fiberup'],
+    ['C2950T-48-SI', 48, 2, 'copper'],
+  ]],
   ['Catalyst 2960', [
+    ['C2960-8TC', 8, 1],
+    ['C2960PD-8TT', 8, 1, 'copper'],
     ['C2960-24TT C2960-24LT', 24, 2, 'copper'],
     ['C2960-48TT', 48, 2, 'copper'],
     ['C2960-24TC C2960-24PC C2960-24LC', 24, 2],
     ['C2960-48TC', 48, 2],
     ['C2960-48PST', 48, 4],
     ['C2960-24-S', 24, 0],
+    ['C2960G-8TC', 7, 1],
     ['C2960G-24TC', 20, 4],
     ['C2960G-48TC', 44, 4],
   ]],
@@ -31,6 +56,14 @@ const FAMILIES = [
     ['C2960+24TC C2960+24PC C2960+24LC', 24, 2],
     ['C2960+48TC', 48, 2],
     ['C2960+48PST', 48, 4],
+  ]],
+  ['Catalyst 2960-C', [
+    ['C2960C-8TC C2960C-8PC C2960CG-8TC', 8, 2],
+    ['C2960C-12PC', 12, 2],
+    ['C2960CPD-8TT C2960CPD-8PT', 8, 2, 'copper'],
+  ]],
+  ['Catalyst 2960-CX', [
+    ['C2960CX-8TC C2960CX-8PC', 8, 4],
   ]],
   ['Catalyst 2960-L', [
     ['C2960L-24TS C2960L-24PS C2960L-24TQ C2960L-24PQ C2960L-SM-24TS C2960L-SM-24PS C2960L-SM-24TQ C2960L-SM-24PQ', 24, 4],
@@ -43,6 +76,9 @@ const FAMILIES = [
     ['C2960S-48TS-L C2960S-48LPS C2960S-48FPS', 48, 4],
     ['C2960S-24TD C2960S-24PD C2960S-24TS-S', 24, 2],
     ['C2960S-48TD C2960S-48LPD C2960S-48FPD C2960S-48TS-S', 48, 2],
+    ['C2960S-F24TS-L C2960S-F24TS-S C2960S-F24PS', 24, 2],
+    ['C2960S-F48TS-L C2960S-F48LPS C2960S-F48FPS', 48, 4],
+    ['C2960S-F48TS-S', 48, 2],
   ]],
   ['Catalyst 2960-X', [
     ['C2960X-24TS-L C2960X-24PS C2960X-24PSQ', 24, 4],
@@ -56,6 +92,40 @@ const FAMILIES = [
     ['C2960XR-24TD C2960XR-24PD', 24, 2],
     ['C2960XR-48TD C2960XR-48LPD C2960XR-48FPD', 48, 2],
   ]],
+  ['Catalyst 2970', [
+    ['C2970G-24T', 24, 0],
+    ['C2970G-24TS', 24, 4],
+  ]],
+  ['Catalyst 3550', [
+    ['C3550-24 C3550-24PWR', 24, 2, 'gbic'],
+    ['C3550-24-FX', 24, 2, 'gbic fiber'],
+    ['C3550-48', 48, 2, 'gbic'],
+  ]],
+  ['Catalyst 3560', [
+    ['C3560-8PC', 8, 1],
+    ['C3560-12PC', 12, 1],
+    ['C3560-24TS C3560-24PS C3560V2-24TS C3560V2-24PS', 24, 2],
+    ['C3560-48TS C3560-48PS C3560V2-48TS C3560V2-48PS', 48, 4],
+    ['C3560G-24TS C3560G-24PS', 24, 4],
+    ['C3560G-48TS C3560G-48PS', 48, 4],
+  ]],
+  ['Catalyst 3560-C', [
+    ['C3560C-8PC C3560CG-8TC C3560CG-8PC', 8, 2],
+    ['C3560C-12PC', 12, 2],
+    ['C3560CPD-8PT', 8, 2, 'copper'],
+  ]],
+  ['Catalyst 3560-CX', [
+    ['C3560CX-8TC C3560CX-8PC', 8, 4],
+    ['C3560CX-12TC C3560CX-12PC', 12, 4],
+    ['C3560CX-12PD', 12, 4, 'both'],
+    ['C3560CX-8PT', 8, 2, 'copper'],
+    ['C3560CX-8XPD', 8, 2],
+  ]],
+  ['Catalyst 3560-E', [
+    ['C3560E-24TD C3560E-24PD', 24, 2, 'x2'],
+    ['C3560E-48TD C3560E-48PD C3560E-48PD-F', 48, 2, 'x2'],
+    ['C3560E-12SD', 12, 2, 'x2 sfp'],
+  ]],
   ['Catalyst 3560-X', [
     ['C3560X-24T C3560X-24P C3560X-24U', 24, 0, 'modular'],
     ['C3560X-48T C3560X-48P C3560X-48PF C3560X-48U', 48, 0, 'modular'],
@@ -66,6 +136,21 @@ const FAMILIES = [
     ['C3650-8X24PD', 24, 2],
     ['C3650-12X48FD C3650-12X48UZ', 48, 2],
     ['C3650-12X48UR', 48, 8],
+  ]],
+  ['Catalyst 3750', [
+    ['C3750-24TS C3750-24PS C3750V2-24TS C3750V2-24PS', 24, 2],
+    ['C3750-48TS C3750-48PS C3750V2-48TS C3750V2-48PS', 48, 4],
+    ['C3750-24FS', 24, 2, 'fiber'],
+    ['C3750V2-24FS', 24, 2, 'sfp'],
+    ['C3750G-12S', 12, 0, 'sfp'],
+    ['C3750G-16TD', 16, 1],
+    ['C3750G-24T', 24, 0],
+    ['C3750G-24TS C3750G-24TS-S1U C3750G-24TS-E1U C3750G-24PS', 24, 4],
+    ['C3750G-48TS C3750G-48PS', 48, 4],
+  ]],
+  ['Catalyst 3750-E', [
+    ['C3750E-24TD C3750E-24PD', 24, 2, 'x2'],
+    ['C3750E-48TD C3750E-48PD C3750E-48PD-F', 48, 2, 'x2'],
   ]],
   ['Catalyst 3750-X', [
     ['C3750X-24T C3750X-24P C3750X-24U', 24, 0, 'modular'],
@@ -83,6 +168,13 @@ const FAMILIES = [
   ['Catalyst 9200', [
     ['C9200-24T C9200-24P C9200-24PB C9200-24PXG', 24, 0, 'modular'],
     ['C9200-48T C9200-48P C9200-48PL C9200-48PB C9200-48PXG', 48, 0, 'modular'],
+  ]],
+  ['Catalyst 9200CX', [
+    ['C9200CX-8PT-2G', 8, 2, 'copper'],
+    ['C9200CX-8P-2X2G C9200CX-8P-2XGH', 8, 4],
+    ['C9200CX-8UXG-2X C9200CX-8UXG-2XH', 8, 2],
+    ['C9200CX-12P-2X2G C9200CX-12P-2XGH', 12, 4],
+    ['C9200CX-12T-2X2G', 12, 5],
   ]],
   ['Catalyst 9200L', [
     ['C9200L-24T-4G C9200L-24P-4G C9200L-24T-4X C9200L-24P-4X C9200L-24PXG-4X', 24, 4],
@@ -120,17 +212,21 @@ const FAMILIES = [
 
 /** [{ id, family, down, up, modular, downKind, upKind }], sorted per family. */
 export const MODELS = FAMILIES.flatMap(([family, rows]) => rows
-  .flatMap(([ids, down, up, options = '']) => ids.split(' ').map((id) => ({
-    id,
-    family,
-    down,
-    up,
-    modular: options.includes('modular'),
-    downKind: options.includes('sfp') ? 'sfp' : 'rj45',
-    upKind: options.includes('copper') ? 'rj45' : 'sfp',
-  })))
+  .flatMap(([ids, down, up, options = '']) => {
+    const has = (option) => options.split(' ').includes(option);
+    return ids.split(' ').map((id) => ({
+      id,
+      family,
+      down,
+      up,
+      modular: has('modular'),
+      x2: has('x2'),
+      bothNames: has('both'),
+      downKind: has('sfp') ? 'sfp' : has('fiber') ? 'fiber' : 'rj45',
+      upKind: has('copper') ? 'rj45' : 'sfp',
+    }));
+  })
   .sort((a, b) => a.down - b.down || a.id.localeCompare(b.id)));
-
 
 const byId = new Map(MODELS.map((m) => [m.id, m]));
 
