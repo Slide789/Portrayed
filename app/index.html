@@ -52,7 +52,10 @@
           <div class="stage-tools" id="switch-tools" hidden>
             <div class="field">
               <label for="model" data-i18n="model.label">Model</label>
-              <select id="model" class="input"></select>
+              <div class="picker">
+                <input id="model" class="input" type="text" role="combobox" aria-expanded="false" aria-controls="model-list" aria-autocomplete="list" data-i18n-placeholder="model.search" placeholder="Search, such as 2960G" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                <ul id="model-list" role="listbox" data-i18n-label="model.label" aria-label="Model" hidden></ul>
+              </div>
             </div>
             <button type="button" class="btn" id="compare-open" aria-haspopup="dialog" data-i18n="compare.open">Compare</button>
             <button type="button" class="btn" id="export-open" aria-haspopup="dialog" data-i18n="export.open">Export</button>

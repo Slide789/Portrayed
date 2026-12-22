@@ -16,6 +16,13 @@ export async function openExample(page, name) {
   await expect(page.locator('#result')).toBeVisible();
 }
 
+/** Types the name of a model and takes the first match. */
+export async function chooseModel(page, id) {
+  await page.fill('#model', id);
+  await page.press('#model', 'Enter');
+  await expect(page.locator('#model')).toHaveValue(id);
+}
+
 /** Pastes like a user would, through a real paste event. */
 export async function paste(page, text) {
   await page.locator('#source').evaluate((field, value) => {

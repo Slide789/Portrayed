@@ -5,7 +5,6 @@ import { layoutFronts } from './core/layout.js';
 import { vlanColors } from './core/colors.js';
 import { mergeVlans } from './core/vlans.js';
 import { changedIds, compareSwitch, pairSwitches } from './core/compare.js';
-import { MODELS } from './core/models.js';
 import { detectLanguage, getLanguage, onLanguageChange, setLanguage, t } from './i18n.js';
 import { setupThemeSwitch } from './ui/theme.js';
 import { announce, toast } from './ui/announce.js';
@@ -14,6 +13,7 @@ import { setupCompare, showChanges } from './ui/compare.js';
 import { setupExport } from './ui/export.js';
 import { drawExamples } from './ui/examples.js';
 import { SwitchView } from './ui/switch-view.js';
+import { setupModelPicker } from './ui/model-picker.js';
 import { showDetails } from './ui/details.js';
 import { showNotices, showTables, showUnknown, showVlans } from './ui/lists.js';
 import { showHints } from './ui/hints.js';
@@ -152,15 +152,11 @@ function showModels() {
   const sw = activeSwitch();
   // Which model the text names, regardless of the choice.
   const found = [...new Set(layoutFronts(sw).map((f) => f.model?.id).filter(Boolean))];
-  const families = Map.groupBy ? Map.groupBy(MODELS, (m) => m.family) : MODELS.reduce((map, m) => map.set(m.family, [...(map.get(m.family) ?? []), m]), new Map());
-  $('model').replaceChildren(
-    el('option', { value: '' }, found.length ? t('model.autoFound', { model: found.join(', ') }) : t('model.none')),
-    ...[...families].map(([family, models]) => el('optgroup', { label: family }, models.map((m) => el('option', { value: m.id }, m.id)))));
-  $('model').value = chosenModel(sw);
+  showModel(chosenModel(sw), found.length ? t('model.autoFound', { model: found.join(', ') }) : t('model.none'));
 }
 
-$('model').addEventListener('change', () => {
-  state.models.set(activeSwitch().hostname, $('model').value);
+const showModel = setupModelPicker((id) => {
+  state.models.set(activeSwitch().hostname, id);
   render();
 });
 

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { exampleText, openApp, openExample, paste, port, socket } from './helpers.js';
+import { chooseModel, exampleText, openApp, openExample, paste, port, socket } from './helpers.js';
 
 test('pasting text draws the switch', async ({ page }) => {
   await openApp(page);
@@ -67,14 +67,14 @@ test('a chosen model adds missing sockets, but never hides ports of the text', a
   await openApp(page);
   await paste(page, 'interface GigabitEthernet1/0/1\n switchport access vlan 10\n!\ninterface GigabitEthernet1/0/2\n!');
   await expect(page.locator('#rack .port')).toHaveCount(2);
-  await page.selectOption('#model', 'C9200L-48T-4G');
+  await chooseModel(page, 'C9200L-48T-4G');
   await expect(page.locator('#rack .port')).toHaveCount(52);
   await expect(page.locator('#rack [data-port]')).toHaveCount(2);
   await expect(page.locator('#notices')).toContainText('50 ports are not in the text');
   await page.click('#start-over');
   await openExample(page, 'office');
-  await expect(page.locator('#model option').first()).toHaveText('From the text: C9300L-48T-4X');
-  await page.selectOption('#model', 'C2960X-24TS-L');
+  await expect(page.locator('#model')).toHaveValue('From the text: C9300L-48T-4X');
+  await chooseModel(page, 'C2960X-24TS-L');
   await expect(page.locator('#rack [data-port]')).toHaveCount(52);
   await expect(page.locator('#notices')).toContainText('The picture follows the text');
 });
@@ -153,12 +153,12 @@ test('the front follows the real model, and models without a source say so', asy
   await openApp(page);
   await paste(page, 'interface GigabitEthernet1/0/1\n switchport access vlan 10\n');
   const left = async () => (await socket(page, 'Gi1/0/1').boundingBox()).x;
-  await page.selectOption('#model', 'C9300-48P');
+  await chooseModel(page, 'C9300-48P');
   const start = await left();
-  await page.selectOption('#model', 'C9300-24P');
+  await chooseModel(page, 'C9300-24P');
   expect(await left()).toBeGreaterThan(start + 200);
   await expect(page.locator('#notices')).not.toContainText('neutral');
-  await page.selectOption('#model', 'C3850-24T');
+  await chooseModel(page, 'C3850-24T');
   await expect(page.locator('#notices')).toContainText('neutral');
 });
 
@@ -166,7 +166,7 @@ test('a small screen starts at the first port, not at a blank panel', async ({ p
   await page.setViewportSize({ width: 400, height: 860 });
   await openApp(page);
   await paste(page, 'interface GigabitEthernet1/0/1\n switchport access vlan 10\n');
-  await page.selectOption('#model', 'C9300-24P');
+  await chooseModel(page, 'C9300-24P');
   const box = await socket(page, 'Gi1/0/1').boundingBox();
   expect(box.x).toBeGreaterThan(0);
   expect(box.x + box.width).toBeLessThan(400);
@@ -198,4 +198,34 @@ test('the details start with the socket, its state and its VLANs', async ({ page
   await expect(page.locator('.badge')).toHaveText(['Connected', 'Trunk']);
   // The copy must not count as a second port of the picture.
   await expect(page.locator('[data-port="Te1/1/1"]')).toHaveCount(1);
+});
+
+test('the model list can be searched with the keyboard and the pointer', async ({ page }) => {
+  await openApp(page);
+  await paste(page, 'interface GigabitEthernet0/1\n switchport access vlan 10\n');
+  const field = page.locator('#model');
+  const list = page.locator('#model-list');
+  await expect(field).toHaveValue('Not in the text');
+  await field.click();
+  await expect(list).toBeVisible();
+  await page.keyboard.type('2960g');
+  await expect(list.getByRole('option')).toHaveText(['C2960G-8TC', 'C2960G-24TC', 'C2960G-48TC']);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(field).toHaveValue('C2960G-24TC');
+  await expect(list).toBeHidden();
+  await expect(page.locator('#rack .port')).toHaveCount(24);
+  await expect(page.locator('#notices')).not.toContainText('neutral');
+
+  await field.fill('nexus');
+  await expect(list).toContainText('No model matches');
+  await field.press('Escape');
+  await expect(field).toHaveValue('C2960G-24TC');
+
+  await field.fill('9200CX-12T');
+  await list.getByRole('option', { name: 'C9200CX-12T-2X2G' }).click();
+  await expect(field).toHaveValue('C9200CX-12T-2X2G');
+  await field.click();
+  await list.getByRole('option', { name: 'Not in the text' }).click();
+  await expect(page.locator('#rack .port')).toHaveCount(1);
 });

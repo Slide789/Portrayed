@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { openApp, openExample } from './helpers.js';
+import { chooseModel, openApp, openExample } from './helpers.js';
 
 const inUnit = (page, unit, id) => page.locator(`[data-unit="${unit}"] [data-port="${id}"]`);
 
@@ -44,10 +44,10 @@ test('a chosen model only counts for its switch, the export holds all', async ({
   await openApp(page);
   await openExample(page, 'stack');
   await page.locator('.unit-name').nth(1).click();
-  await page.selectOption('#model', 'C9300-48P');
+  await chooseModel(page, 'C9300-48P');
   await expect(page.locator('[data-unit="1"] .port.is-absent')).toHaveCount(20);
   await page.locator('.unit-name').nth(0).click();
-  await expect(page.locator('#model')).toHaveValue('');
+  await expect(page.locator('#model')).toHaveValue(/^From the text: /);
   await page.click('#export-open');
   const [file] = await Promise.all([page.waitForEvent('download'), page.click('[data-export=csv]')]);
   expect(file.suggestedFilename()).toBe('switches-ports.csv');
