@@ -5,7 +5,7 @@ import { announce } from './announce.js';
 const STORAGE_KEY = 'portrayed.theme';
 const CHOICES = ['system', 'light', 'dark'];
 // Browser UI colour (address bar, PWA title bar) per scheme: the header colour.
-const BAR = { light: '#F7F8F9', dark: '#171C21' };
+const BAR = { light: '#F3F1F5', dark: '#17131B' };
 
 export function getThemeChoice() {
   try {

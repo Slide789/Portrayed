@@ -6,8 +6,8 @@
   <title>portrayed – see your switch from its show output</title>
   <meta name="description" content="Paste the output of a Cisco switch and see its front: VLANs, trunks, free ports. Runs entirely in your browser. Not affiliated with Cisco.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#F7F8F9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#171C21" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F3F1F5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17131B" media="(prefers-color-scheme: dark)">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="manifest.webmanifest">
@@ -46,7 +46,7 @@
       <div class="wrap">
         <div class="stage-head">
           <div class="stage-title">
-            <h2 id="switch-name" tabindex="-1">Paste the output of a Cisco switch and see its front.</h2>
+            <h2 id="switch-name" tabindex="-1">Paste the text. See the switch.</h2>
             <p id="switch-facts"></p>
           </div>
           <div class="stage-tools" id="switch-tools" hidden>
@@ -56,12 +56,12 @@
             </div>
             <button type="button" class="btn" id="compare-open" aria-haspopup="dialog" data-i18n="compare.open">Compare</button>
             <button type="button" class="btn" id="export-open" aria-haspopup="dialog" data-i18n="export.open">Export</button>
-            <button type="button" class="btn" id="edit-text" aria-controls="input" data-i18n="input.edit">Add or change text</button>
-            <button type="button" class="btn" id="start-over" data-i18n="input.new">Start over</button>
+            <button type="button" class="btn btn-quiet" id="edit-text" aria-controls="input" data-i18n="input.edit">Add or change text</button>
+            <button type="button" class="btn btn-quiet" id="start-over" data-i18n="input.new">Start over</button>
           </div>
         </div>
-        <div id="rack"></div>
         <ul class="key" id="key" data-i18n-label="state.title" hidden></ul>
+        <div id="rack"></div>
       </div>
     </section>
 
@@ -78,15 +78,6 @@
             <input type="file" id="file" accept=".txt,.log,.cfg,.conf,text/plain" multiple hidden>
             <button type="button" class="btn btn-quiet" id="input-cancel" data-i18n="input.cancel" hidden>Back to the switch</button>
           </div>
-          <div class="examples">
-            <p data-i18n="input.examples">Or try a made-up example:</p>
-            <div class="row">
-              <button type="button" class="btn btn-small" data-example="office" data-i18n="input.example.office">Office, 48 ports</button>
-              <button type="button" class="btn btn-small" data-example="lab" data-i18n="input.example.lab">Training lab, configuration only</button>
-              <button type="button" class="btn btn-small" data-example="stack" data-i18n="input.example.stack">Stack of two and another switch</button>
-              <button type="button" class="btn btn-small" data-example="capture" data-i18n="input.example.capture">Messy, cut-off terminal log</button>
-            </div>
-          </div>
         </form>
         <div>
           <ul class="commands">
@@ -96,6 +87,15 @@
             <li><code>show version</code><span><span class="visually-hidden">: </span><b data-i18n="input.optional">optional</b>, <span class="inline" data-i18n="input.cmdVersion"></span></span></li>
           </ul>
           <div class="row"><button type="button" class="btn btn-small" id="copy-commands" data-i18n="input.copy">Copy all four commands</button></div>
+        </div>
+      </div>
+      <div class="examples">
+        <p data-i18n="input.examples">Or try a made-up example:</p>
+        <div class="example-list">
+          <button type="button" class="example" data-example="office"><span class="example-picture"></span><span data-i18n="input.example.office">Office, 48 ports</span></button>
+          <button type="button" class="example" data-example="lab"><span class="example-picture"></span><span data-i18n="input.example.lab">Training lab, configuration only</span></button>
+          <button type="button" class="example" data-example="stack"><span class="example-picture"></span><span data-i18n="input.example.stack">Stack of two and another switch</span></button>
+          <button type="button" class="example" data-example="capture"><span class="example-picture"></span><span data-i18n="input.example.capture">Messy, cut-off terminal log</span></button>
         </div>
       </div>
     </section>
@@ -120,20 +120,20 @@
           <h2 id="details-title" data-i18n="details.title">Port details</h2>
           <div id="details-body"></div>
         </section>
+        <section class="panel" id="vlans" aria-labelledby="vlans-title">
+          <h2 id="vlans-title" data-i18n="vlans.title">VLANs</h2>
+          <div class="finder">
+            <div class="finder-head"><label for="search" data-i18n="filter.search">Search ports</label><button type="button" class="link" id="filter-clear" data-i18n="filter.clear" hidden>Show all</button></div>
+            <input type="search" id="search" class="input" autocomplete="off" spellcheck="false" data-i18n-placeholder="filter.placeholder">
+            <div class="filter-line"><p id="filter-text" role="status"></p><p class="quiet" id="vlans-hint"></p></div>
+          </div>
+          <ul id="vlan-list"></ul>
+          <p class="quiet" id="vlans-key" data-i18n="vlans.key"></p>
+        </section>
         <section class="panel" id="hints" aria-labelledby="hints-title">
           <h2 id="hints-title" data-i18n="hints.title">Hints</h2>
-          <p class="quiet" id="hints-intro"></p>
           <div id="hints-body"></div>
-        </section>
-        <section class="panel" id="vlans" aria-labelledby="vlans-title">
-          <div class="finder">
-            <label for="search" data-i18n="filter.search">Search ports</label>
-            <input type="search" id="search" class="input" autocomplete="off" spellcheck="false" data-i18n-placeholder="filter.placeholder">
-            <div class="filter-line"><p id="filter-text" role="status"></p><button type="button" class="btn btn-small" id="filter-clear" data-i18n="filter.clear" hidden>Show all</button></div>
-          </div>
-          <h2 id="vlans-title" data-i18n="vlans.title">VLANs</h2>
-          <p class="quiet" id="vlans-hint"></p>
-          <ul id="vlan-list"></ul>
+          <p class="quiet" id="hints-intro"></p>
         </section>
       </div>
       <div class="folds">

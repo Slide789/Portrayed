@@ -171,3 +171,31 @@ test('a small screen starts at the first port, not at a blank panel', async ({ p
   expect(box.x).toBeGreaterThan(0);
   expect(box.x + box.width).toBeLessThan(400);
 });
+
+test('the examples show their switches, without anything to select', async ({ page }) => {
+  await openApp(page);
+  await expect(page.locator('[data-example=stack] svg')).toHaveCount(3);
+  await expect(page.locator('.example [data-port], .example [tabindex], .example [role=button]')).toHaveCount(0);
+});
+
+test('each VLAN has a small map of its ports and trunks', async ({ page }) => {
+  await openApp(page);
+  await openExample(page, 'office');
+  const drucker = page.locator('[data-vlan="30"]');
+  await expect(drucker.locator('.miniature .is-own')).toHaveCount(4);
+  await expect(drucker.locator('.miniature .is-via')).toHaveCount(2);
+  await expect(drucker.locator('.miniature rect')).toHaveCount(52);
+});
+
+test('the details start with the socket, its state and its VLANs', async ({ page }) => {
+  await openApp(page);
+  await expect(page.locator('.enlarged')).toHaveCount(0);
+  await openExample(page, 'office');
+  await socket(page, 'Gi1/0/19').click();
+  await expect(page.locator('.enlarged text').first()).toHaveText('19');
+  await expect(page.locator('.badge')).toHaveText(['Connected', 'VLAN 20 Verwaltung', 'Voice 40 Telefonie']);
+  await socket(page, 'Te1/1/1').click();
+  await expect(page.locator('.badge')).toHaveText(['Connected', 'Trunk']);
+  // The copy must not count as a second port of the picture.
+  await expect(page.locator('[data-port="Te1/1/1"]')).toHaveCount(1);
+});

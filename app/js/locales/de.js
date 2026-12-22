@@ -6,7 +6,8 @@ const UNITS = { year: ['Jahr', 'Jahren'], week: ['Woche', 'Wochen'], day: ['Tag'
 
 export default {
   'app.title': 'portrayed – sieh deinen Switch anhand seiner show-Ausgabe',
-  'app.tagline': 'Ausgabe eines Cisco-Switches einfügen und seine Front sehen.',
+  'app.tagline': 'Text einfügen. Switch sehen.',
+  'app.intro': 'Welcher Port ist in welchem VLAN, was ist ein Trunk, was ist frei und was fällt auf?',
   'app.local': 'Läuft komplett in deinem Browser. Es wird nichts hochgeladen.',
   'app.language': 'English',
   'app.languageShort': 'EN',
@@ -63,7 +64,6 @@ export default {
     .replace(/\b(\d+) (year|week|day|hour|minute)s?\b/g, (m, n, unit) => `${n} ${UNITS[unit][n === '1' ? 0 : 1]}`)}`,
   'result.member': 'Switch {n}',
   'result.front': 'Front von {name}. Mit den Pfeiltasten zwischen den Ports wechseln.',
-  'result.frontEmpty': 'Leere Switch-Front',
 
   'model.label': 'Modell',
   'model.auto': 'Aus dem Text',
@@ -99,6 +99,7 @@ export default {
 
   'vlans.title': 'VLANs',
   'vlans.hint': 'Wähle ein VLAN, um seine Ports hervorzuheben.',
+  'vlans.key': 'Die kleinen Felder zeigen, wo die Ports auf der Front sitzen. Umrandet sind Trunks, die das VLAN führen.',
   'vlans.ports': (v) => [v.access && count(v.access, 'Port', 'Ports'), v.voice && `${v.voice} Voice`, v.trunks && count(v.trunks, 'Trunk', 'Trunks')].filter(Boolean).join(', ') || 'keine Ports',
   'vlans.noName': 'Name nicht im Text',
   'vlans.none': 'Keine VLANs im Text.',

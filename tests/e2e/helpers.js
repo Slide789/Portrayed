@@ -8,7 +8,7 @@ export async function openApp(page, { lang = 'en' } = {}) {
   page.on('pageerror', (error) => { throw error; });
   await page.addInitScript((l) => { if (!localStorage.getItem('portrayed.lang')) localStorage.setItem('portrayed.lang', l); }, lang);
   await page.goto('./');
-  await expect(page.locator('#rack svg')).toBeVisible();
+  await expect(page.locator('.example svg')).toHaveCount(6);
 }
 
 export async function openExample(page, name) {

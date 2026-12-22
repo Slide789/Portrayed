@@ -4,7 +4,8 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 export default {
   'app.title': 'portrayed – see your switch from its show output',
-  'app.tagline': 'Paste the output of a Cisco switch and see its front.',
+  'app.tagline': 'Paste the text. See the switch.',
+  'app.intro': 'Which port is in which VLAN, what is a trunk, what is free and what stands out?',
   'app.local': 'Runs entirely in your browser. Nothing is uploaded.',
   'app.language': 'Deutsch',
   'app.languageShort': 'DE',
@@ -60,7 +61,6 @@ export default {
   'result.uptime': 'up for {uptime}',
   'result.member': 'Switch {n}',
   'result.front': 'Front of {name}. Use the arrow keys to move between the ports.',
-  'result.frontEmpty': 'Empty switch front',
 
   'model.label': 'Model',
   'model.auto': 'From the text',
@@ -96,6 +96,7 @@ export default {
 
   'vlans.title': 'VLANs',
   'vlans.hint': 'Select a VLAN to highlight its ports.',
+  'vlans.key': 'The small squares show where the ports are on the front. Outlined squares are trunks that carry the VLAN.',
   'vlans.ports': (v) => [v.access && count(v.access, 'port', 'ports'), v.voice && `${v.voice} voice`, v.trunks && count(v.trunks, 'trunk', 'trunks')].filter(Boolean).join(', ') || 'no ports',
   'vlans.noName': 'name not in the text',
   'vlans.none': 'No VLANs in the text.',

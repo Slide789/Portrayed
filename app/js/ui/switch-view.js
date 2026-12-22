@@ -1,6 +1,6 @@
 // The rack with the switch fronts: drawing, keyboard movement, highlighting.
 import { t } from '../i18n.js';
-import { BLANK_FRONT, drawFront, drawKeyIcon } from '../core/draw.js';
+import { drawFront, drawKeyIcon } from '../core/draw.js';
 import { $, el, svgElement } from './dom.js';
 import { frontLabel, portSummary } from './words.js';
 
@@ -30,10 +30,8 @@ export class SwitchView {
     return this.ports.find((p) => p.dataset.port === id && unitOf(p) === unit);
   }
 
-  showBlank() {
-    this.rack.replaceChildren(this.wrap(drawFront(BLANK_FRONT, { blank: true, title: t('result.frontEmpty') })));
-    this.rack.firstChild.setAttribute('aria-hidden', 'true');
-    this.rack.firstChild.removeAttribute('tabindex');
+  clear() {
+    this.rack.replaceChildren();
     $('key').hidden = true;
   }
 

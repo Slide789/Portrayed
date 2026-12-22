@@ -12,6 +12,7 @@ import { announce, toast } from './ui/announce.js';
 import { setupInput, showError } from './ui/input.js';
 import { setupCompare, showChanges } from './ui/compare.js';
 import { setupExport } from './ui/export.js';
+import { drawExamples } from './ui/examples.js';
 import { SwitchView } from './ui/switch-view.js';
 import { showDetails } from './ui/details.js';
 import { showNotices, showTables, showUnknown, showVlans } from './ui/lists.js';
@@ -108,8 +109,8 @@ function render() {
   $('notices').hidden = true;
   if (!sw) {
     $('switch-name').textContent = t('app.tagline');
-    $('switch-facts').textContent = '';
-    view.showBlank();
+    $('switch-facts').textContent = t('app.intro');
+    view.clear();
     return;
   }
   state.units = state.switches.map((one) => ({ sw: one, fronts: layoutFronts(one, { model: chosenModel(one) || null }), changed: changesOn(one) }));
@@ -129,7 +130,7 @@ function renderActive() {
   $('switch-facts').textContent = [sw.software && t('result.software', { version: sw.software }), sw.uptime && t('result.uptime', { uptime: sw.uptime })].filter(Boolean).join(', ');
   showModels();
   showNotices(sw, fronts, chosenModel(sw));
-  showVlans(sw, state.colors, toggleFilter);
+  showVlans(sw, state.colors, fronts, toggleFilter);
   showTables(sw, state.colors, selectPort);
   showUnknown(sw);
   showChanges(state.before && (pairOf(sw) ?? { before: null, after: sw }), { showing: showing(), onSelect: selectChanged });
@@ -170,7 +171,7 @@ function renderDetails() {
   const port = sw.ports.find((p) => p.id === state.selected) ?? null;
   const slot = state.units[state.active].fronts.flatMap((f) => [...f.down, ...f.up]).find((s) => s.port && [s.port, ...s.others].includes(port));
   const slotMates = slot ? [slot.port, ...slot.others].filter((p) => p !== port) : [];
-  showDetails(port, sw, { slotMates, hints: state.hints, onSelect: selectPort });
+  showDetails(port, sw, { slotMates, hints: state.hints, colors: state.colors, socket: slot && view.find(state.active, slot.port.id), onSelect: selectPort });
   view.select(state.active, slot?.port.id ?? null);
 }
 
@@ -218,6 +219,7 @@ function applyFilter() {
   view.highlight(matches);
   $('filter-text').textContent = message;
   $('filter-clear').hidden = !filter;
+  $('vlans-hint').hidden = !!filter;
   for (const b of document.querySelectorAll('[data-vlan]')) b.setAttribute('aria-pressed', String(filter?.key === `vlan-${b.dataset.vlan}`));
   for (const b of document.querySelectorAll('[data-key]')) b.setAttribute('aria-pressed', String(filter?.key === b.dataset.key));
 }
@@ -280,6 +282,7 @@ onLanguageChange(() => {
   render();
 });
 setupThemeSwitch();
+drawExamples();
 setLanguage(detectLanguage(), { save: false });
 showInput(true);
 

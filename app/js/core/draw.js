@@ -137,11 +137,11 @@ function drawChanged(x, y) {
  * two ways to use the same port; the plug is drawn only where the text says.
  */
 function drawPort(slot, sockets, number, ctx) {
-  const { colors, id, describe, selected, light, rows, changed } = ctx;
+  const { colors, id, describe, selected, still, light, rows, changed } = ctx;
   const { port } = slot;
-  const state = port?.state ?? (ctx.blank ? 'notconnect' : 'unknown');
+  const state = port?.state ?? 'unknown';
   const used = sockets.length > 1 && state === 'connected' ? socketInUse(port) : null;
-  const attrs = port
+  const attrs = still ? {} : port
     ? { class: `port${selected === port.id ? ' is-selected' : ''}`, 'data-port': port.id, role: 'button', tabindex: -1, 'aria-label': describe(port), 'aria-pressed': String(selected === port.id) }
     : { class: 'port is-absent', 'aria-hidden': 'true' };
   const under = [];
@@ -157,7 +157,7 @@ function drawPort(slot, sockets, number, ctx) {
     under.push(h('rect', { class: 'port-ring', ...ring, fill: 'none', stroke: 'none' }));
     if (led && (i === 0 || sockets[0].led?.x !== led.x)) over.push(drawLed(state, led.x, led.y, led.up, light));
     over.push(text(cx, at.number, number, { 'font-size': 12, fill: light ? INK.dark : INK.light }),
-      !ctx.blank && drawChip(port, x, at.chip, width, colors, light),
+      drawChip(port, x, at.chip, width, colors, light),
       kind === 'rj45' ? drawJack(port, shown, x, at.jack, isTop, colors, id) : drawCage(port, shown, x, at.jack, width, colors, id),
       port?.channel && [
         h('rect', { x: cx - 13, y: at.jack + (isTop ? -4 : JACK_H - 8), width: 26, height: 12, rx: 2, fill: '#FFFFFF', stroke: '#10161C', 'stroke-width': 0.75 }),
@@ -182,14 +182,6 @@ function gradients(id, { metal, light } = BODIES.graphite) {
 
 /** Shortens a host name so that it fits on the label. */
 const shorten = (name, max) => (name.length > max ? `${name.slice(0, max - 1)}…` : name);
-
-/** A front with 24 empty sockets and 4 uplinks for the start page. */
-export const BLANK_FRONT = {
-  member: null,
-  model: null,
-  down: Array.from({ length: 24 }, (_, i) => ({ n: i + 1, port: null, others: [] })),
-  up: Array.from({ length: 4 }, (_, i) => ({ n: i + 1, port: null, others: [] })),
-};
 
 /** Where rows, numbers and lights sit, from top to bottom. */
 function verticals(leds) {
@@ -256,15 +248,15 @@ const reset = (x, v, light) => [h('circle', { cx: x + 9, cy: v.rows[1].jack + 2,
 /**
  * Draws one front. options: colors (Map of VLAN colours), title, label (text
  * on the name plate), describe(port) (text for screen readers), selected
- * (port ID), changed (set of port IDs to mark), id (prefix for gradient names, unique on the page), blank (an
- * empty front without any data, shown before text is pasted).
+ * (port ID), changed (set of port IDs to mark), id (prefix for gradient names, unique on the page), still (a
+ * plain picture whose ports cannot be selected).
  */
-export function drawFront(front, { colors = new Map(), title = '', label = '', describe = () => '', selected = null, id = 'front', blank = false, changed = new Set() } = {}) {
+export function drawFront(front, { colors = new Map(), title = '', label = '', describe = () => '', selected = null, id = 'front', still = false, changed = new Set() } = {}) {
   const spec = arrangementOf(front);
   const body = BODIES[spec.body];
   const { light } = body;
   const v = verticals(spec.leds);
-  const ctx = { colors, id, describe, selected, blank, light, rows: v.rows, changed };
+  const ctx = { colors, id, describe, selected, still, light, rows: v.rows, changed };
 
   // Main ports, group by group
   const side = SIDES[spec.side];
