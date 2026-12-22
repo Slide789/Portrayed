@@ -2,14 +2,13 @@
 // are replaced before the text reaches the field.
 import { t } from '../i18n.js';
 import { redactText } from '../core/model.js';
-import { REDACTED } from '../core/redact.js';
 import { announce, toast } from './announce.js';
 import { $ } from './dom.js';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const COMMANDS = ['show running-config', 'show interfaces status', 'show vlan brief', 'show version'];
 
-const countRedacted = (text) => text.split(REDACTED).length - 1;
+const countRedacted = (text) => text.split('<redacted').length - 1;
 
 export function setupInput({ onText }) {
   const field = $('source');

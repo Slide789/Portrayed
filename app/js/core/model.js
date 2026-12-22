@@ -34,17 +34,49 @@ function sectionHost(section) {
   return section.host;
 }
 
-export function analyze(raw) {
+/**
+ * Sorts sections by switch. A section that names no host belongs to the switch
+ * before it, or to the first one if it stands at the very beginning.
+ */
+function groupByHost(sections) {
+  const groups = [];
+  let current = null;
+  let early = [];
+  for (const section of sections) {
+    const host = sectionHost(section);
+    if (host) {
+      current = groups.find((g) => sameHost(g.host, host));
+      if (!current) groups.push(current = { host, sections: early });
+      early = [];
+    }
+    (current?.sections ?? early).push(section);
+  }
+  if (early.length || !groups.length) groups.push({ host: null, sections: early });
+  return groups;
+}
+
+/** Every switch in the text, in the order of their first appearance. */
+export function analyzeAll(raw) {
   const cleaned = cleanLines(raw);
   const redacted = redactLines(cleaned.map((l) => l.text));
   const lines = cleaned.map((l, i) => ({ ...l, text: redacted[i] }));
   const { sections, strays } = splitSections(lines);
 
-  // One switch at a time: keep the first host, name the others.
-  const hosts = sections.map(sectionHost);
-  const mainHost = hosts.find(Boolean) ?? null;
-  const otherHosts = [...new Set(hosts.filter((h) => !sameHost(h, mainHost)))];
-  const own = sections.filter((_, i) => sameHost(hosts[i], mainHost));
+  const all = groupByHost(sections).map((group) => buildSwitch(group));
+  const shown = all.filter((sw) => !sw.isEmpty);
+  if (!shown.length) shown.push(all[0]);
+  // Lines before the first command and hosts without ports belong to nobody.
+  shown[0].unknown = [...strays.map(({ n, text }) => ({ n, text, context: null })), ...shown[0].unknown].sort((a, b) => a.n - b.n);
+  shown[0].otherHosts = all.filter((sw) => !shown.includes(sw)).map((sw) => sw.hostname);
+  return shown;
+}
+
+/** The first switch in the text. */
+export function analyze(raw) {
+  return analyzeAll(raw)[0];
+}
+
+function buildSwitch({ host: mainHost, sections: own }) {
   const linesOf = (type) => own.filter((s) => s.type === type).flatMap((s) => s.lines);
 
   const has = Object.fromEntries(['config', 'status', 'vlans', 'version']
@@ -62,7 +94,6 @@ export function analyze(raw) {
 
   const hostname = config.hostname ?? version.hostname ?? mainHost;
   const unknown = [
-    ...strays.map(({ n, text }) => ({ n, text, context: null })),
     ...config.unknown, ...status.unknown, ...brief.unknown,
   ].sort((a, b) => a.n - b.n);
 
@@ -78,7 +109,7 @@ export function analyze(raw) {
     unknown,
     knownCount: config.knownCount,
     ignoredCommands: [...new Set(own.filter((s) => s.type === 'other' && /^(?:do\s+)?sh/i.test(s.command)).map((s) => s.command))],
-    otherHosts,
+    otherHosts: [],
     configComplete: config.complete,
     isEmpty: ports.length === 0,
   };

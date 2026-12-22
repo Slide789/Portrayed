@@ -71,3 +71,14 @@ export function isAllVlans(ranges) {
 export function formatVlanList(ranges) {
   return ranges.map(([from, to]) => (from === to ? `${from}` : `${from}-${to}`)).join(', ');
 }
+
+/** The VLANs of several switches as one list: [{ id, name }]. */
+export function mergeVlans(switches) {
+  const names = new Map();
+  for (const { id, name } of switches.flatMap((sw) => sw.vlans)) {
+    if (!names.has(id)) names.set(id, new Set());
+    if (name) names.get(id).add(name);
+  }
+  // The same number can have another name elsewhere. Then both are shown.
+  return [...names].sort((a, b) => a[0] - b[0]).map(([id, all]) => ({ id, name: [...all].join(' / ') || null }));
+}

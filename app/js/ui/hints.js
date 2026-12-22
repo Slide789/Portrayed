@@ -16,7 +16,7 @@ function hintBox(hint, sw, { onSelect, onFilter }) {
     el('div', { class: 'hint-body' },
       el('p', {}, t(`hint.${hint.id}.why`, hint.vars), hint.isDefault && ` ${t('hint.default')}`),
       hint.ports.length > 0 && el('div', { class: 'hint-ports' }, portButtons,
-        hint.ports.length > 1 && el('button', { type: 'button', class: 'link', 'data-key': `hint-${key}`, 'aria-pressed': 'false', onclick: () => onFilter({ type: 'state', state: `hint-${key}`, ids: hint.ports }) }, t('hint.show'))),
+        hint.ports.length > 1 && el('button', { type: 'button', class: 'link', 'data-key': `hint-${key}`, 'aria-pressed': 'false', onclick: () => onFilter({ type: 'hint', key: `hint-${key}`, ids: hint.ports }) }, t('hint.show'))),
       el('h4', {}, t('details.lines')),
       el('ol', { class: 'code', tabindex: '0', 'aria-label': t('details.lines') }, hint.lines.map(({ n, text }) => el('li', {},
         el('span', { class: 'code-n', title: t('details.line', { n }) }, String(n)), el('code', {}, text)))),

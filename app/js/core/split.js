@@ -73,6 +73,13 @@ export function splitSections(lines) {
       if (wanted && (!current || current.ended || current.type !== wanted)) start(wanted);
     }
 
+    // A second host name without "end" in between: the next file was added.
+    if (current?.type === 'config') {
+      const name = /^hostname\s+(\S+)/i.exec(text)?.[1];
+      if (name && current.hostname && current.hostname !== name) start('config');
+      if (name) current.hostname = name;
+    }
+
     if (!current || (current.ended && text.trim())) {
       if (text.trim()) strays.push(line);
       continue;

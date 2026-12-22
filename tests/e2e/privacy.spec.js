@@ -5,7 +5,7 @@ import { exampleText, openApp, paste } from './helpers.js';
 
 const escaped = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 
-for (const name of ['office', 'lab', 'capture']) {
+for (const name of ['office', 'lab', 'capture', 'stack']) {
   test(`no secret of the ${name} example ever shows up on the page`, async ({ page }) => {
     await openApp(page);
     await paste(page, exampleText(name));
@@ -52,7 +52,7 @@ test('no request leaves the origin, and the security policy causes no errors', a
   page.on('request', (r) => { if (!r.url().startsWith(BASE_URL) && !/^(blob|data):/.test(r.url())) foreign.push(r.url()); });
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await openApp(page);
-  for (const name of ['office', 'lab', 'capture']) {
+  for (const name of ['office', 'lab', 'capture', 'stack']) {
     await page.click(`[data-example=${name}]`);
     await expect(page.locator('#result')).toBeVisible();
     await page.locator('[data-port] .port-hit').first().click();

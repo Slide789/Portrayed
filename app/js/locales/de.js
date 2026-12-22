@@ -44,6 +44,7 @@ export default {
   'input.examples': 'Oder ein erfundenes Beispiel ausprobieren:',
   'input.example.office': 'Büro, 48 Ports',
   'input.example.lab': 'Übungslabor, nur Konfiguration',
+  'input.example.stack': 'Zweier-Stack und ein weiterer Switch',
   'input.example.capture': 'Unsauberes, abgeschnittenes Terminal-Log',
   'input.edit': 'Text ergänzen oder ändern',
   'input.new': 'Neu anfangen',
@@ -56,7 +57,7 @@ export default {
   'input.exampleFailed': 'Das Beispiel konnte nicht geladen werden. Lade die Seite neu und versuche es noch einmal.',
 
   'result.unnamed': 'Switch ohne Namen',
-  'result.ready': (v) => `Switch ${v.name} gezeichnet, ${count(v.ports, 'Port', 'Ports')}.`,
+  'result.ready': (v) => `${v.n > 1 ? 'Switches' : 'Switch'} ${v.name} gezeichnet, ${count(v.ports, 'Port', 'Ports')}.`,
   'result.software': 'IOS {version}',
   'result.uptime': (v) => `läuft seit ${v.uptime
     .replace(/\b(\d+) (year|week|day|hour|minute)s?\b/g, (m, n, unit) => `${n} ${UNITS[unit][n === '1' ? 0 : 1]}`)}`,
@@ -76,7 +77,7 @@ export default {
   'notice.noConfig': 'Die Konfiguration fehlt. Ergänze „show running-config“, um Voice-VLANs, Trunk-VLANs und alle Einstellungen zu sehen.',
   'notice.noNames': (v) => `${count(v.n, 'VLAN hat', 'VLANs haben')} im Text keinen Namen. Ergänze „show vlan brief“, um die Namen zu sehen.`,
   'notice.incomplete': 'In der Konfiguration fehlt die Zeile „end“. Sie ist vielleicht abgeschnitten, dann fehlen Ports oder Einstellungen.',
-  'notice.otherHosts': 'Im Text steht auch die Ausgabe von {hosts}. Gezeigt wird nur {name}.',
+  'notice.otherHosts': 'Im Text steht auch die Ausgabe von {hosts}, aber ohne Ports.',
   'notice.ignored': 'Nicht verwendet: {commands}.',
 
   'state.title': 'So sehen die Ports aus',

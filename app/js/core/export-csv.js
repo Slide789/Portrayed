@@ -19,11 +19,18 @@ export const CSV_COLUMNS = ['switch', 'port', 'long', 'description', 'link', 'en
  * Values that are not in the text are written as "unknown", never left out
  * silently. Columns that make no sense for a port stay empty.
  */
-export function portsCsv(sw, words, { separator = ',' } = {}) {
+export function portsCsv(switches, words, { separator = ',' } = {}) {
+  const rows = [switches].flat().flatMap((sw) => portRows(sw, words));
+  const lines = [CSV_COLUMNS.map((c) => csvCell(words.column(c))), ...rows.map((row) => CSV_COLUMNS.map((c) => csvCell(row[c])))];
+  // The mark at the start tells Excel that the file is UTF-8.
+  return `\uFEFF${lines.map((cells) => cells.join(separator)).join('\r\n')}\r\n`;
+}
+
+function portRows(sw, words) {
   const names = new Map(sw.vlans.map((v) => [v.id, v.name]));
   // The sockets on the front first, like on the page.
   const ports = [...sw.ports.filter((p) => p.kind === 'front'), ...sw.ports.filter((p) => p.kind !== 'front')];
-  const rows = ports.map((port) => {
+  return ports.map((port) => {
     const layer2 = port.kind === 'front' || port.kind === 'port-channel';
     const trunk = port.mode === 'trunk';
     const access = layer2 && !trunk && port.mode !== 'routed';
@@ -48,9 +55,6 @@ export function portsCsv(sw, words, { separator = ',' } = {}) {
       ip: port.ip,
     };
   });
-  const lines = [CSV_COLUMNS.map((c) => csvCell(words.column(c))), ...rows.map((row) => CSV_COLUMNS.map((c) => csvCell(row[c])))];
-  // The mark at the start tells Excel that the file is UTF-8.
-  return `\uFEFF${lines.map((cells) => cells.join(separator)).join('\r\n')}\r\n`;
 }
 
 /** A file name that every system accepts. */

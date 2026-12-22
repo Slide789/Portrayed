@@ -1,12 +1,13 @@
 // The export dialog. Files are made in the browser and handed over as a
 // download, nothing leaves the page.
 import { getLanguage, t } from '../i18n.js';
-import { anonymize } from '../core/anonymize.js';
+import { anonymizeAll } from '../core/anonymize.js';
 import { fileName, portsCsv } from '../core/export-csv.js';
 import { drawPicture, fontsFor, svgFile } from '../core/export-picture.js';
 import { layoutFronts } from '../core/layout.js';
 import { vlanColors } from '../core/colors.js';
-import { modeText, portSummary } from './words.js';
+import { mergeVlans } from '../core/vlans.js';
+import { frontLabel, modeText, portSummary } from './words.js';
 import { $ } from './dom.js';
 
 const OPTIONS = { hostname: 'hide-hostname', addresses: 'hide-addresses', descriptions: 'hide-descriptions', vlanNames: 'hide-vlan-names' };
@@ -37,19 +38,16 @@ async function fontCss(tree) {
   return faces.join('');
 }
 
-async function pictureFile(sw, model, hidden) {
-  const fronts = layoutFronts(sw, { model: model || null });
-  const name = sw.hostname ?? t('result.unnamed');
-  const member = (front) => (fronts.length > 1 ? t('result.member', { n: front.member }) : '');
-  const tree = drawPicture(sw, fronts, vlanColors(sw.vlans), {
-    title: name,
-    subtitle: sw.has.status ? '' : t('export.linkUnknown'),
+async function pictureFile(switches, models, hidden) {
+  const units = switches.map((sw, i) => ({ sw, fronts: layoutFronts(sw, { model: models[i] || null }) }));
+  const tree = drawPicture(units, vlanColors(mergeVlans(switches)), {
+    title: switches.map((sw) => sw.hostname ?? t('result.unnamed')).join(', '),
+    subtitle: switches.every((sw) => sw.has.status) ? '' : t('export.linkUnknown'),
     state: (key) => t(`state.${key}`),
     vlans: t('vlans.title'),
     noName: hidden.vlanNames ? '' : t('vlans.noName'),
-    label: (front) => [sw.hostname, member(front)].filter(Boolean).join('  '),
-    front: (front) => [name, member(front)].filter(Boolean).join(', '),
-    describe: (port) => portSummary(port, sw),
+    label: frontLabel,
+    describe: portSummary,
   });
   return { svg: svgFile(tree, await fontCss(tree)), width: tree.attrs.width, height: tree.attrs.height };
 }
@@ -80,21 +78,23 @@ function save(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
+const nameFor = (switches) => (switches.length > 1 ? 'switches' : switches[0].hostname);
+
 const MAKERS = {
-  png: async (sw, model, hidden) => [await toPng(await pictureFile(sw, model, hidden)), fileName(sw.hostname, 'front.png')],
-  svg: async (sw, model, hidden) => [new Blob([(await pictureFile(sw, model, hidden)).svg], { type: 'image/svg+xml' }), fileName(sw.hostname, 'front.svg')],
-  csv: async (sw) => {
+  png: async (...args) => [await toPng(await pictureFile(...args)), fileName(nameFor(args[0]), 'front.png')],
+  svg: async (...args) => [new Blob([(await pictureFile(...args)).svg], { type: 'image/svg+xml' }), fileName(nameFor(args[0]), 'front.svg')],
+  csv: async (switches) => {
     const words = {
       column: (key) => t(`csv.${key}`), state: (key) => t(`state.${key}`), mode: modeText,
       yes: t('csv.yes'), no: t('csv.no'), unknown: t('short.unknown'), name: t('result.unnamed'),
     };
     // Excel splits columns at the list separator of the system: ";" in German.
-    const text = portsCsv(sw, words, { separator: getLanguage() === 'de' ? ';' : ',' });
-    return [new Blob([text], { type: 'text/csv;charset=utf-8' }), fileName(sw.hostname, 'ports.csv')];
+    const text = portsCsv(switches, words, { separator: getLanguage() === 'de' ? ';' : ',' });
+    return [new Blob([text], { type: 'text/csv;charset=utf-8' }), fileName(nameFor(switches), 'ports.csv')];
   },
 };
 
-/** current() returns { sw, model } at the moment of the click. */
+/** current() returns { switches, models } at the moment of the click. */
 export function setupExport(current) {
   const say = (text, isError = false) => {
     $('export-status').textContent = text;
@@ -107,10 +107,10 @@ export function setupExport(current) {
   $('export-close').addEventListener('click', () => $('export').close());
   for (const button of document.querySelectorAll('[data-export]')) {
     button.addEventListener('click', async () => {
-      const { sw, model } = current();
+      const { switches, models } = current();
       const chosen = Object.fromEntries(Object.entries(OPTIONS).map(([key, id]) => [key, $(id).checked]));
       try {
-        const [blob, name] = await MAKERS[button.dataset.export](anonymize(sw, chosen), model, chosen);
+        const [blob, name] = await MAKERS[button.dataset.export](anonymizeAll(switches, chosen), models, chosen);
         save(blob, name);
         say(t('export.saved', { name }));
       } catch {

@@ -42,6 +42,7 @@ export default {
   'input.examples': 'Or try a made-up example:',
   'input.example.office': 'Office, 48 ports',
   'input.example.lab': 'Training lab, configuration only',
+  'input.example.stack': 'Stack of two and another switch',
   'input.example.capture': 'Messy, cut-off terminal log',
   'input.edit': 'Add or change text',
   'input.new': 'Start over',
@@ -54,7 +55,7 @@ export default {
   'input.exampleFailed': 'The example could not be loaded. Reload the page and try again.',
 
   'result.unnamed': 'Switch without a name',
-  'result.ready': (v) => `Switch ${v.name} drawn, ${count(v.ports, 'port', 'ports')}.`,
+  'result.ready': (v) => `${v.n > 1 ? 'Switches' : 'Switch'} ${v.name} drawn, ${count(v.ports, 'port', 'ports')}.`,
   'result.software': 'IOS {version}',
   'result.uptime': 'up for {uptime}',
   'result.member': 'Switch {n}',
@@ -73,7 +74,7 @@ export default {
   'notice.noConfig': 'The configuration is missing. Add “show running-config” to see voice VLANs, trunk VLANs and all settings.',
   'notice.noNames': (v) => `${count(v.n, 'VLAN has', 'VLANs have')} no name in the text. Add “show vlan brief” to see the names.`,
   'notice.incomplete': 'The configuration has no “end” line. It may be cut off, so ports or settings can be missing.',
-  'notice.otherHosts': 'The text also contains output of {hosts}. Only {name} is shown.',
+  'notice.otherHosts': 'The text also contains output of {hosts}, but no ports of it.',
   'notice.ignored': 'Not used: {commands}.',
 
   'state.title': 'What the ports look like',

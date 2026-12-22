@@ -168,7 +168,71 @@ function capture() {
   return paged.join('\r\n');
 }
 
-export const EXAMPLES = { 'office.txt': office, 'lab.txt': lab, 'capture.txt': capture };
+/* -------- stack.txt: a stack of two different models and a second switch */
+
+function stack() {
+  const media = '10/100/1000BaseTX';
+  const edge = [' spanning-tree portfast', ' spanning-tree bpduguard enable'];
+  const names = { 10: 'Buero', 30: 'Drucker', 40: 'Telefonie', 60: 'Lager', 99: 'Management' };
+  /** ports: [short, long, description, vlan or 'trunk', state, extra lines] */
+  const output = ({ host, head, ports, ip, version }) => {
+    const c = ['Building configuration...', '', 'Current configuration : 9120 bytes', '!', ...head, '!'];
+    for (const [id, name] of Object.entries(names)) c.push(`vlan ${id}`, ` name ${name}`, '!');
+    for (const [, long, description, vlan, state, extra = []] of ports) {
+      c.push(`interface ${long}`, ...(description ? [` description ${description}`] : []));
+      if (vlan === 'trunk') c.push(' switchport trunk native vlan 99', ' switchport trunk allowed vlan 10,30,40,60,99', ' switchport mode trunk');
+      else if (vlan !== 1) c.push(` switchport access vlan ${vlan}`, ' switchport mode access', ...edge);
+      c.push(...extra, ...(state === 'disabled' ? [' shutdown'] : []), '!');
+    }
+    c.push('interface Vlan99', ` ip address ${ip} 255.255.255.0`, '!', 'no ip http server', 'no ip http secure-server', '!', 'line vty 0 4', ' transport input ssh', '!', 'end');
+    const status = ports.map(([short, , description, vlan, state]) => {
+      const up = state === 'connected';
+      const fibre = /^(?:Po|Gi\d\/1\/)/.test(short) || description?.startsWith('Zu SW-');
+      return statusRow([short, description, state, vlan, up ? 'a-full' : 'auto', up ? 'a-1000' : 'auto', short.startsWith('Po') ? '' : fibre ? (up ? '1000BaseSX SFP' : 'Not Present') : media]);
+    });
+    const table = vlanTable([[1, 'default', 'active', ports.filter((p) => p[3] === 1).map((p) => p[0])],
+      ...Object.entries(names).map(([id, name]) => [id, name, 'active', ports.filter((p) => String(p[3]) === id).map((p) => p[0])]), ...FDDI]);
+    return [`${host}#show running-config`, ...c, '', `${host}#show interfaces status`, '', STATUS_HEADER, ...status, '', `${host}#show vlan brief`, '', ...table, '', `${host}#show version`, ...version, '', `${host}#`];
+  };
+
+  const voice = [' switchport voice vlan 40'];
+  const gig = (member, n) => [`Gi${member}/0/${n}`, `GigabitEthernet${member}/0/${n}`];
+  const first = Array.from({ length: 48 }, (_, i) => i + 1).map((n) => {
+    if (n <= 30) return [...gig(1, n), `Raum 0.${String(Math.ceil(n / 2)).padStart(2, '0')} Platz ${n % 2 ? 'A' : 'B'}`, 10, n % 7 ? 'connected' : 'notconnect', voice];
+    if (n <= 34) return [...gig(1, n), `Drucker ${n - 30}`, 30, 'connected'];
+    return [...gig(1, n), null, 1, 'disabled'];
+  });
+  const second = Array.from({ length: 24 }, (_, i) => i + 1).map((n) => (n <= 14
+    ? [...gig(2, n), `Lager Tor ${n}`, 60, n === 6 ? 'err-disabled' : n > 11 ? 'notconnect' : 'connected']
+    : [...gig(2, n), null, 1, 'disabled']));
+  const uplink = (member, n) => {
+    const base = [`Gi${member}/1/${n}`, `GigabitEthernet${member}/1/${n}`];
+    if (n === 1) return [...base, 'Zum Verteiler', 'trunk', 'connected', [' channel-group 1 mode active']];
+    if (member === 2 && n === 2) return [...base, 'Zu SW-Halle', 'trunk', 'connected'];
+    return [...base, null, 1, 'disabled'];
+  };
+  const keller = output({
+    host: 'SW-Keller', ip: '198.51.100.2',
+    head: ['version 17.9', 'service password-encryption', '!', 'hostname SW-Keller', '!', 'enable secret 9 $9$kT7uRe2WzXq9Bd$5mQ1sLpV8yNcHf4JgA0tKiE3oZr6UxDwYb7GvM2TnSk', '!', 'switch 1 provision c9200l-48p-4g', 'switch 2 provision c9200l-24p-4g', '!', 'spanning-tree mode rapid-pvst'],
+    ports: [['Po1', 'Port-channel1', 'Zum Verteiler', 'trunk', 'connected'], ...first, ...[1, 2, 3, 4].map((n) => uplink(1, n)), ...second, ...[1, 2, 3, 4].map((n) => uplink(2, n))],
+    version: ['Cisco IOS XE Software, Version 17.09.05', '', 'SW-Keller uptime is 12 weeks, 1 day, 5 hours, 40 minutes', '',
+      'Switch Ports Model              SW Version        SW Image              Mode   ', '------ ----- -----              ----------        ----------            ----   ',
+      '*    1 52    C9200L-48P-4G      17.09.05          CAT9K_LITE_IOSXE      INSTALL', '     2 28    C9200L-24P-4G      17.09.05          CAT9K_LITE_IOSXE      INSTALL', '', 'Configuration register is 0x102'],
+  });
+  const halle = output({
+    host: 'SW-Halle', ip: '198.51.100.3',
+    head: ['version 15.2', 'service password-encryption', '!', 'hostname SW-Halle', '!', 'enable secret 5 $1$pL9w$Yd3GkQz7RtVb2NxMs6HcJ1', '!', 'switch 1 provision ws-c2960x-24ts-l', '!', 'spanning-tree mode rapid-pvst'],
+    ports: [...Array.from({ length: 24 }, (_, i) => i + 1).map((n) => (n <= 9 ? [...gig(1, n), `Halle Station ${n}`, 60, n === 4 ? 'notconnect' : 'connected']
+      : n <= 12 ? [...gig(1, n), `Halle Buero ${n - 9}`, 10, 'connected', voice] : [...gig(1, n), null, 1, 'disabled'])),
+    [...gig(1, 25), 'Zu SW-Keller', 'trunk', 'connected'], ...[26, 27, 28].map((n) => [...gig(1, n), null, 1, 'disabled'])],
+    version: ['Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(7)E8, RELEASE SOFTWARE (fc2)', '', 'SW-Halle uptime is 40 weeks, 2 days, 7 hours, 3 minutes', '',
+      'Switch Ports Model                     SW Version            SW Image                 ', '------ ----- -----                     ----------            ----------               ',
+      '*    1 28    WS-C2960X-24TS-L          15.2(7)E8             C2960X-UNIVERSALK9-M     ', '', 'Configuration register is 0xF'],
+  });
+  return [...keller, ...halle].join('\n');
+}
+
+export const EXAMPLES = { 'office.txt': office, 'lab.txt': lab, 'capture.txt': capture, 'stack.txt': stack };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await mkdir(dir, { recursive: true });

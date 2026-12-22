@@ -26,18 +26,27 @@ function addressReplacer() {
  * are always left out: exports never contain them.
  * options: { hostname, addresses, descriptions, vlanNames }, true = remove.
  */
-export function anonymize(sw, { hostname = false, addresses = false, descriptions = false, vlanNames = false } = {}) {
+export function anonymize(sw, options) {
+  return anonymizeAll([sw], options)[0];
+}
+
+/** The same for several switches, which often name each other. */
+export function anonymizeAll(switches, { hostname = false, addresses = false, descriptions = false, vlanNames = false } = {}) {
   const steps = [];
-  if (hostname && sw.hostname) {
-    const name = sw.hostname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const pattern = new RegExp(`(?<![\\p{L}\\p{N}_-])${name}(?![\\p{L}\\p{N}_-])`, 'giu');
-    steps.push((text) => text.replace(pattern, NEUTRAL_NAME));
+  const newNames = switches.map((_, i) => (switches.length > 1 ? `${NEUTRAL_NAME}-${i + 1}` : NEUTRAL_NAME));
+  if (hostname) {
+    switches.forEach((sw, i) => {
+      if (!sw.hostname) return;
+      const name = sw.hostname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const pattern = new RegExp(`(?<![\\p{L}\\p{N}_-])${name}(?![\\p{L}\\p{N}_-])`, 'giu');
+      steps.push((text) => text.replace(pattern, newNames[i]));
+    });
   }
   if (addresses) steps.push(addressReplacer());
   const clean = (text) => (text ? steps.reduce((out, step) => step(out), text) : text);
-  return {
+  return switches.map((sw, i) => ({
     ...sw,
-    hostname: hostname ? (sw.hostname && NEUTRAL_NAME) : clean(sw.hostname),
+    hostname: hostname ? (sw.hostname && newNames[i]) : clean(sw.hostname),
     globals: [],
     unknown: [],
     otherHosts: [],
@@ -48,5 +57,5 @@ export function anonymize(sw, { hostname = false, addresses = false, description
       configLines: [], statusLine: null, briefLine: null, unknownLines: [],
     })),
     vlans: sw.vlans.map((vlan) => ({ ...vlan, name: vlanNames ? null : clean(vlan.name) })),
-  };
+  }));
 }

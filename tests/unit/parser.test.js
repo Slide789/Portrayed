@@ -193,7 +193,7 @@ test('interface ranges and repeated blocks are merged', () => {
 
 test('output of a second switch is not mixed in', () => {
   const sw = analyze(`SW1#sh run\n${CONFIG}SW2#sh int status\n${STATUS.replaceAll('connected', 'notconnect')}`);
-  assert.deepEqual(sw.otherHosts, ['SW2']);
+  assert.equal(sw.hostname, 'SW1');
   assert.equal(sw.has.status, false);
 });
 

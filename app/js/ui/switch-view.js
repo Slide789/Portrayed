@@ -2,18 +2,20 @@
 import { t } from '../i18n.js';
 import { BLANK_FRONT, drawFront, drawKeyIcon } from '../core/draw.js';
 import { $, el, svgElement } from './dom.js';
-import { portSummary } from './words.js';
+import { frontLabel, portSummary } from './words.js';
 
+const unitOf = (node) => Number(node.closest('[data-unit]').dataset.unit);
 const STATES = ['connected', 'notconnect', 'disabled', 'err-disabled', 'unknown', 'other'];
 
 export class SwitchView {
-  constructor({ onSelect, onFilter }) {
+  constructor({ onSelect, onFilter, onActivate }) {
+    this.onActivate = onActivate;
     this.onSelect = onSelect;
     this.onFilter = onFilter;
     this.rack = $('rack');
     this.rack.addEventListener('click', (event) => {
       const port = event.target.closest('[data-port]');
-      if (port) this.onSelect(port.dataset.port);
+      if (port) this.onSelect(port.dataset.port, { unit: unitOf(port) });
     });
     this.rack.addEventListener('keydown', (event) => this.onKey(event));
   }
@@ -22,8 +24,9 @@ export class SwitchView {
     return [...this.rack.querySelectorAll('[data-port]')];
   }
 
-  find(id) {
-    return this.ports.find((p) => p.dataset.port === id);
+  /** Port names repeat from switch to switch, so the switch counts as well. */
+  find(unit, id) {
+    return this.ports.find((p) => p.dataset.port === id && unitOf(p) === unit);
   }
 
   showBlank() {
@@ -40,26 +43,23 @@ export class SwitchView {
     return el('div', { class: 'shelf' }, svg);
   }
 
-  show(sw, fronts, colors, selected) {
-    const name = sw.hostname ?? t('result.unnamed');
-    this.rack.replaceChildren(...fronts.map((front, i) => {
-      const member = fronts.length > 1 ? t('result.member', { n: front.member }) : '';
-      const label = [sw.hostname, member].filter(Boolean).join('  ');
-      return this.wrap(drawFront(front, {
-        colors, selected, label, id: `front${i}`,
-        title: t('result.front', { name: [name, member].filter(Boolean).join(', ') }),
+  /** units: [{ sw, fronts }]. Several switches get a button with their name. */
+  show(units, colors) {
+    this.rack.replaceChildren(...units.map(({ sw, fronts }, unit) => el('div', { class: 'unit', 'data-unit': unit },
+      units.length > 1 && el('button', { type: 'button', class: 'unit-name', 'aria-pressed': 'false', onclick: () => this.onActivate(unit) }, sw.hostname ?? t('result.unnamed')),
+      fronts.map((front, i) => this.wrap(drawFront(front, {
+        colors, label: frontLabel(sw, front), id: `front${unit}-${i}`,
+        title: t('result.front', { name: frontLabel(sw, front) || t('result.unnamed') }),
         describe: (port) => portSummary(port, sw),
-      }));
-    }));
-    const start = this.find(selected) ?? this.ports[0];
-    start?.setAttribute('tabindex', '0');
-    this.showKey(fronts);
+      }))))));
+    this.ports[0]?.setAttribute('tabindex', '0');
+    this.showKey(units.flatMap((u) => u.fronts));
     this.skipBlankPanels();
   }
 
   /** On small screens, 24-port models would otherwise start with bare metal. */
   skipBlankPanels() {
-    for (const shelf of this.rack.children) {
+    for (const shelf of this.rack.querySelectorAll('.shelf')) {
       const first = shelf.querySelector('[data-port] .port-hit');
       if (!first || shelf.scrollWidth <= shelf.clientWidth) continue;
       const [a, b] = [first.getBoundingClientRect(), shelf.getBoundingClientRect()];
@@ -68,43 +68,52 @@ export class SwitchView {
   }
 
   /** What the sockets mean, with numbers. Each entry highlights its ports. */
+  activate(unit) {
+    for (const button of this.rack.querySelectorAll('.unit-name')) button.setAttribute('aria-pressed', String(unitOf(button) === unit));
+  }
+
   showKey(fronts) {
     const slots = fronts.flatMap((f) => [...f.down, ...f.up]);
     const ports = slots.map((s) => s.port).filter(Boolean);
     const absent = slots.length - ports.length;
-    const entry = (state, ids) => el('li', {}, el('button', {
-      type: 'button', class: 'key-entry', 'aria-pressed': 'false', 'data-key': state, onclick: () => this.onFilter({ type: 'state', state, ids }),
-    }, svgElement(drawKeyIcon(state)), el('span', {}, t(`state.${state}`)), el('b', {}, String(ids.length))));
-    const list = STATES.map((state) => [state, ports.filter((p) => p.state === state).map((p) => p.id)]);
-    list.push(['trunk', ports.filter((p) => p.mode === 'trunk').map((p) => p.id)]);
-    $('key').replaceChildren(...list.filter(([, ids]) => ids.length).map(([state, ids]) => entry(state, ids)),
+    const entry = (state, count) => el('li', {}, el('button', {
+      type: 'button', class: 'key-entry', 'aria-pressed': 'false', 'data-key': state, onclick: () => this.onFilter({ type: 'state', key: state }),
+    }, svgElement(drawKeyIcon(state)), el('span', {}, t(`state.${state}`)), el('b', {}, String(count))));
+    const list = STATES.map((state) => [state, ports.filter((p) => p.state === state).length]);
+    list.push(['trunk', ports.filter((p) => p.mode === 'trunk').length]);
+    $('key').replaceChildren(...list.filter(([, count]) => count).map(([state, count]) => entry(state, count)),
       ...(absent ? [el('li', { class: 'key-entry is-static' }, svgElement(drawKeyIcon('unknown')), el('span', {}, t('state.absent')), el('b', {}, String(absent)))] : []));
     $('key').hidden = false;
   }
 
-  select(id) {
+  select(unit, id) {
+    const chosen = id && this.find(unit, id);
     for (const node of this.ports) {
-      const on = node.dataset.port === id;
+      const on = node === chosen;
       node.classList.toggle('is-selected', on);
       node.setAttribute('aria-pressed', String(on));
-      if (id && this.find(id)) node.setAttribute('tabindex', on ? '0' : '-1');
+      if (chosen) node.setAttribute('tabindex', on ? '0' : '-1');
     }
   }
 
-  /** Dims everything except ids. via marks trunks that only carry a VLAN. */
-  highlight(ids, via = new Set()) {
+  /**
+   * Dims everything except the matches: one { ids, via } per switch, or null.
+   * via marks trunks that only carry a VLAN.
+   */
+  highlight(matches) {
     for (const node of this.ports) {
       const id = node.dataset.port;
+      const { ids = null, via = new Set() } = matches?.[unitOf(node)] ?? {};
       node.classList.toggle('is-hit', !!ids?.has(id));
       node.classList.toggle('is-via', !!ids && !ids.has(id) && via.has(id));
       node.classList.toggle('is-dim', !!ids && !ids.has(id) && !via.has(id));
     }
-    this.rack.classList.toggle('is-filtered', !!ids);
+    this.rack.classList.toggle('is-filtered', !!matches);
   }
 
   /** Brings a port into view when the front is wider than the screen. */
-  reveal(id) {
-    const node = this.find(id);
+  reveal(unit, id) {
+    const node = this.find(unit, id);
     const shelf = node?.closest('.shelf');
     if (!shelf || shelf.scrollWidth <= shelf.clientWidth) return;
     const [a, b] = [node.getBoundingClientRect(), shelf.getBoundingClientRect()];
@@ -116,7 +125,7 @@ export class SwitchView {
     if (!node) return;
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      this.onSelect(node.dataset.port);
+      this.onSelect(node.dataset.port, { unit: unitOf(node) });
       return;
     }
     const next = this.neighbour(node, event.key);
@@ -126,7 +135,7 @@ export class SwitchView {
     node.setAttribute('tabindex', '-1');
     next.setAttribute('tabindex', '0');
     next.focus({ preventScroll: false });
-    this.reveal(next.dataset.port);
+    this.reveal(unitOf(next), next.dataset.port);
   }
 
   /** The nearest port in the direction of the key, undefined for other keys. */

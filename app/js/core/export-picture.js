@@ -2,6 +2,7 @@
 // sockets and VLAN legend. Built from the same trees as the page.
 import { drawFront, drawKeyIcon, h } from './draw.js';
 import { VLAN_TEXT } from './colors.js';
+import { mergeVlans } from './vlans.js';
 
 const FONT = "'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif";
 const LABEL = "'Barlow Condensed', 'Arial Narrow', sans-serif";
@@ -14,12 +15,15 @@ const text = (x, y, content, attrs = {}) => h('text', { x, y, 'font-family': FON
 const shorten = (s, max) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
 
 /**
- * words: { title, subtitle, state(key), vlans, noName, front(front), describe(port) }.
+ * units: [{ sw, fronts }], one entry per switch.
+ * words: { title, subtitle, state(key), vlans, noName, label(sw, front), describe(port, sw) }.
  */
-export function drawPicture(sw, fronts, colors, words) {
-  const drawings = fronts.map((front, i) => drawFront(front, {
-    colors, id: `front${i}`, title: words.front(front), label: words.label(front), describe: words.describe,
-  }));
+export function drawPicture(units, colors, words) {
+  const groups = units.map(({ sw, fronts }, u) => fronts.map((front, i) => drawFront(front, {
+    colors, id: `front${u}-${i}`, title: words.label(sw, front), label: words.label(sw, front), describe: (port) => words.describe(port, sw),
+  })));
+  const drawings = groups.flat();
+  const vlans = mergeVlans(units.map((u) => u.sw));
   const width = Math.max(720, ...drawings.map((d) => d.attrs.width)) + MARGIN * 2;
   const columns = Math.floor((width - MARGIN * 2) / LEGEND_CELL);
   const at = (i) => MARGIN + (i % columns) * LEGEND_CELL;
@@ -30,12 +34,16 @@ export function drawPicture(sw, fronts, colors, words) {
     y = 90;
   }
 
-  for (const drawing of drawings) {
-    parts.push({ ...drawing, attrs: { ...drawing.attrs, x: MARGIN, y } });
-    y += drawing.attrs.height + 16;
+  for (const group of groups) {
+    // Members of a stack sit close together, separate switches do not.
+    for (const drawing of group) {
+      parts.push({ ...drawing, attrs: { ...drawing.attrs, x: MARGIN, y } });
+      y += drawing.attrs.height + 4;
+    }
+    y += 14;
   }
 
-  const slots = fronts.flatMap((f) => [...f.down, ...f.up]);
+  const slots = units.flatMap((u) => u.fronts).flatMap((f) => [...f.down, ...f.up]);
   const ports = slots.map((s) => s.port).filter(Boolean);
   const key = [...STATES.map((state) => [state, state, ports.filter((p) => p.state === state).length]),
     ['trunk', 'trunk', ports.filter((p) => p.mode === 'trunk').length],
@@ -50,17 +58,17 @@ export function drawPicture(sw, fronts, colors, words) {
   });
   y += Math.ceil(key.length / columns) * 40 + 14;
 
-  if (sw.vlans.length) {
+  if (vlans.length) {
     parts.push(text(MARGIN, y + 14, words.vlans, { 'font-size': 18, 'font-weight': 700 }));
     y += 28;
-    sw.vlans.forEach((vlan, i) => {
+    vlans.forEach((vlan, i) => {
       const top = y + Math.floor(i / columns) * 32;
       parts.push(
         h('rect', { x: at(i), y: top, width: 44, height: 24, rx: 3, fill: colors.get(vlan.id), stroke: '#7D8A96', 'stroke-width': 0.75 }),
         text(at(i) + 22, top + 18, String(vlan.id), { 'font-family': LABEL, 'font-size': 17, 'font-weight': 700, 'text-anchor': 'middle', fill: VLAN_TEXT }),
         text(at(i) + 52, top + 17, shorten(vlan.name ?? words.noName, 21), vlan.name ? {} : { fill: '#55616C' }));
     });
-    y += Math.ceil(sw.vlans.length / columns) * 32;
+    y += Math.ceil(vlans.length / columns) * 32;
   }
   const height = Math.round(y + MARGIN - 8);
   return h('svg', { xmlns: 'http://www.w3.org/2000/svg', viewBox: `0 0 ${width} ${height}`, width, height, role: 'img', 'aria-label': words.title },

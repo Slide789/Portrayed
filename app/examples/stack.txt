@@ -1,0 +1,896 @@
+SW-Keller#show running-config
+Building configuration...
+
+Current configuration : 9120 bytes
+!
+version 17.9
+service password-encryption
+!
+hostname SW-Keller
+!
+enable secret 9 $9$kT7uRe2WzXq9Bd$5mQ1sLpV8yNcHf4JgA0tKiE3oZr6UxDwYb7GvM2TnSk
+!
+switch 1 provision c9200l-48p-4g
+switch 2 provision c9200l-24p-4g
+!
+spanning-tree mode rapid-pvst
+!
+vlan 10
+ name Buero
+!
+vlan 30
+ name Drucker
+!
+vlan 40
+ name Telefonie
+!
+vlan 60
+ name Lager
+!
+vlan 99
+ name Management
+!
+interface Port-channel1
+ description Zum Verteiler
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,30,40,60,99
+ switchport mode trunk
+!
+interface GigabitEthernet1/0/1
+ description Raum 0.01 Platz A
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/2
+ description Raum 0.01 Platz B
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/3
+ description Raum 0.02 Platz A
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/4
+ description Raum 0.02 Platz B
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/5
+ description Raum 0.03 Platz A
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/6
+ description Raum 0.03 Platz B
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/7
+ description Raum 0.04 Platz A
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/8
+ description Raum 0.04 Platz B
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/9
+ description Raum 0.05 Platz A
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/10
+ description Raum 0.05 Platz B
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/11
+ description Raum 0.06 Platz A
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/12
+ description Raum 0.06 Platz B
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/13
+ description Raum 0.07 Platz A
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/14
+ description Raum 0.07 Platz B
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/15
+ description Raum 0.08 Platz A
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/16
+ description Raum 0.08 Platz B
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/17
+ description Raum 0.09 Platz A
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/18
+ description Raum 0.09 Platz B
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/19
+ description Raum 0.10 Platz A
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/20
+ description Raum 0.10 Platz B
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/21
+ description Raum 0.11 Platz A
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/22
+ description Raum 0.11 Platz B
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/23
+ description Raum 0.12 Platz A
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/24
+ description Raum 0.12 Platz B
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/25
+ description Raum 0.13 Platz A
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/26
+ description Raum 0.13 Platz B
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/27
+ description Raum 0.14 Platz A
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/28
+ description Raum 0.14 Platz B
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/29
+ description Raum 0.15 Platz A
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/30
+ description Raum 0.15 Platz B
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/31
+ description Drucker 1
+ switchport access vlan 30
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/32
+ description Drucker 2
+ switchport access vlan 30
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/33
+ description Drucker 3
+ switchport access vlan 30
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/34
+ description Drucker 4
+ switchport access vlan 30
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/35
+ shutdown
+!
+interface GigabitEthernet1/0/36
+ shutdown
+!
+interface GigabitEthernet1/0/37
+ shutdown
+!
+interface GigabitEthernet1/0/38
+ shutdown
+!
+interface GigabitEthernet1/0/39
+ shutdown
+!
+interface GigabitEthernet1/0/40
+ shutdown
+!
+interface GigabitEthernet1/0/41
+ shutdown
+!
+interface GigabitEthernet1/0/42
+ shutdown
+!
+interface GigabitEthernet1/0/43
+ shutdown
+!
+interface GigabitEthernet1/0/44
+ shutdown
+!
+interface GigabitEthernet1/0/45
+ shutdown
+!
+interface GigabitEthernet1/0/46
+ shutdown
+!
+interface GigabitEthernet1/0/47
+ shutdown
+!
+interface GigabitEthernet1/0/48
+ shutdown
+!
+interface GigabitEthernet1/1/1
+ description Zum Verteiler
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,30,40,60,99
+ switchport mode trunk
+ channel-group 1 mode active
+!
+interface GigabitEthernet1/1/2
+ shutdown
+!
+interface GigabitEthernet1/1/3
+ shutdown
+!
+interface GigabitEthernet1/1/4
+ shutdown
+!
+interface GigabitEthernet2/0/1
+ description Lager Tor 1
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet2/0/2
+ description Lager Tor 2
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet2/0/3
+ description Lager Tor 3
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet2/0/4
+ description Lager Tor 4
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet2/0/5
+ description Lager Tor 5
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet2/0/6
+ description Lager Tor 6
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet2/0/7
+ description Lager Tor 7
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet2/0/8
+ description Lager Tor 8
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet2/0/9
+ description Lager Tor 9
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet2/0/10
+ description Lager Tor 10
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet2/0/11
+ description Lager Tor 11
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet2/0/12
+ description Lager Tor 12
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet2/0/13
+ description Lager Tor 13
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet2/0/14
+ description Lager Tor 14
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet2/0/15
+ shutdown
+!
+interface GigabitEthernet2/0/16
+ shutdown
+!
+interface GigabitEthernet2/0/17
+ shutdown
+!
+interface GigabitEthernet2/0/18
+ shutdown
+!
+interface GigabitEthernet2/0/19
+ shutdown
+!
+interface GigabitEthernet2/0/20
+ shutdown
+!
+interface GigabitEthernet2/0/21
+ shutdown
+!
+interface GigabitEthernet2/0/22
+ shutdown
+!
+interface GigabitEthernet2/0/23
+ shutdown
+!
+interface GigabitEthernet2/0/24
+ shutdown
+!
+interface GigabitEthernet2/1/1
+ description Zum Verteiler
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,30,40,60,99
+ switchport mode trunk
+ channel-group 1 mode active
+!
+interface GigabitEthernet2/1/2
+ description Zu SW-Halle
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,30,40,60,99
+ switchport mode trunk
+!
+interface GigabitEthernet2/1/3
+ shutdown
+!
+interface GigabitEthernet2/1/4
+ shutdown
+!
+interface Vlan99
+ ip address 198.51.100.2 255.255.255.0
+!
+no ip http server
+no ip http secure-server
+!
+line vty 0 4
+ transport input ssh
+!
+end
+
+SW-Keller#show interfaces status
+
+Port      Name               Status       Vlan       Duplex  Speed Type
+Po1       Zum Verteiler      connected    trunk      a-full a-1000
+Gi1/0/1   Raum 0.01 Platz A  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/2   Raum 0.01 Platz B  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/3   Raum 0.02 Platz A  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/4   Raum 0.02 Platz B  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/5   Raum 0.03 Platz A  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/6   Raum 0.03 Platz B  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/7   Raum 0.04 Platz A  notconnect   10           auto   auto 10/100/1000BaseTX
+Gi1/0/8   Raum 0.04 Platz B  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/9   Raum 0.05 Platz A  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/10  Raum 0.05 Platz B  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/11  Raum 0.06 Platz A  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/12  Raum 0.06 Platz B  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/13  Raum 0.07 Platz A  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/14  Raum 0.07 Platz B  notconnect   10           auto   auto 10/100/1000BaseTX
+Gi1/0/15  Raum 0.08 Platz A  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/16  Raum 0.08 Platz B  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/17  Raum 0.09 Platz A  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/18  Raum 0.09 Platz B  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/19  Raum 0.10 Platz A  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/20  Raum 0.10 Platz B  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/21  Raum 0.11 Platz A  notconnect   10           auto   auto 10/100/1000BaseTX
+Gi1/0/22  Raum 0.11 Platz B  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/23  Raum 0.12 Platz A  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/24  Raum 0.12 Platz B  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/25  Raum 0.13 Platz A  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/26  Raum 0.13 Platz B  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/27  Raum 0.14 Platz A  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/28  Raum 0.14 Platz B  notconnect   10           auto   auto 10/100/1000BaseTX
+Gi1/0/29  Raum 0.15 Platz A  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/30  Raum 0.15 Platz B  connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/31  Drucker 1          connected    30         a-full a-1000 10/100/1000BaseTX
+Gi1/0/32  Drucker 2          connected    30         a-full a-1000 10/100/1000BaseTX
+Gi1/0/33  Drucker 3          connected    30         a-full a-1000 10/100/1000BaseTX
+Gi1/0/34  Drucker 4          connected    30         a-full a-1000 10/100/1000BaseTX
+Gi1/0/35                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/36                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/37                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/38                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/39                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/40                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/41                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/42                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/43                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/44                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/45                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/46                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/47                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/48                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/1/1   Zum Verteiler      connected    trunk      a-full a-1000 1000BaseSX SFP
+Gi1/1/2                      disabled     1            auto   auto Not Present
+Gi1/1/3                      disabled     1            auto   auto Not Present
+Gi1/1/4                      disabled     1            auto   auto Not Present
+Gi2/0/1   Lager Tor 1        connected    60         a-full a-1000 10/100/1000BaseTX
+Gi2/0/2   Lager Tor 2        connected    60         a-full a-1000 10/100/1000BaseTX
+Gi2/0/3   Lager Tor 3        connected    60         a-full a-1000 10/100/1000BaseTX
+Gi2/0/4   Lager Tor 4        connected    60         a-full a-1000 10/100/1000BaseTX
+Gi2/0/5   Lager Tor 5        connected    60         a-full a-1000 10/100/1000BaseTX
+Gi2/0/6   Lager Tor 6        err-disabled 60           auto   auto 10/100/1000BaseTX
+Gi2/0/7   Lager Tor 7        connected    60         a-full a-1000 10/100/1000BaseTX
+Gi2/0/8   Lager Tor 8        connected    60         a-full a-1000 10/100/1000BaseTX
+Gi2/0/9   Lager Tor 9        connected    60         a-full a-1000 10/100/1000BaseTX
+Gi2/0/10  Lager Tor 10       connected    60         a-full a-1000 10/100/1000BaseTX
+Gi2/0/11  Lager Tor 11       connected    60         a-full a-1000 10/100/1000BaseTX
+Gi2/0/12  Lager Tor 12       notconnect   60           auto   auto 10/100/1000BaseTX
+Gi2/0/13  Lager Tor 13       notconnect   60           auto   auto 10/100/1000BaseTX
+Gi2/0/14  Lager Tor 14       notconnect   60           auto   auto 10/100/1000BaseTX
+Gi2/0/15                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi2/0/16                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi2/0/17                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi2/0/18                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi2/0/19                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi2/0/20                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi2/0/21                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi2/0/22                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi2/0/23                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi2/0/24                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi2/1/1   Zum Verteiler      connected    trunk      a-full a-1000 1000BaseSX SFP
+Gi2/1/2   Zu SW-Halle        connected    trunk      a-full a-1000 1000BaseSX SFP
+Gi2/1/3                      disabled     1            auto   auto Not Present
+Gi2/1/4                      disabled     1            auto   auto Not Present
+
+SW-Keller#show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Gi1/0/35, Gi1/0/36, Gi1/0/37, Gi1/0/38
+                                                Gi1/0/39, Gi1/0/40, Gi1/0/41, Gi1/0/42
+                                                Gi1/0/43, Gi1/0/44, Gi1/0/45, Gi1/0/46
+                                                Gi1/0/47, Gi1/0/48, Gi1/1/2, Gi1/1/3
+                                                Gi1/1/4, Gi2/0/15, Gi2/0/16, Gi2/0/17
+                                                Gi2/0/18, Gi2/0/19, Gi2/0/20, Gi2/0/21
+                                                Gi2/0/22, Gi2/0/23, Gi2/0/24, Gi2/1/3
+                                                Gi2/1/4
+10   Buero                            active    Gi1/0/1, Gi1/0/2, Gi1/0/3, Gi1/0/4
+                                                Gi1/0/5, Gi1/0/6, Gi1/0/7, Gi1/0/8
+                                                Gi1/0/9, Gi1/0/10, Gi1/0/11, Gi1/0/12
+                                                Gi1/0/13, Gi1/0/14, Gi1/0/15, Gi1/0/16
+                                                Gi1/0/17, Gi1/0/18, Gi1/0/19, Gi1/0/20
+                                                Gi1/0/21, Gi1/0/22, Gi1/0/23, Gi1/0/24
+                                                Gi1/0/25, Gi1/0/26, Gi1/0/27, Gi1/0/28
+                                                Gi1/0/29, Gi1/0/30
+30   Drucker                          active    Gi1/0/31, Gi1/0/32, Gi1/0/33, Gi1/0/34
+40   Telefonie                        active
+60   Lager                            active    Gi2/0/1, Gi2/0/2, Gi2/0/3, Gi2/0/4
+                                                Gi2/0/5, Gi2/0/6, Gi2/0/7, Gi2/0/8
+                                                Gi2/0/9, Gi2/0/10, Gi2/0/11, Gi2/0/12
+                                                Gi2/0/13, Gi2/0/14
+99   Management                       active
+1002 fddi-default                     act/unsup
+1003 token-ring-default               act/unsup
+1004 fddinet-default                  act/unsup
+1005 trnet-default                    act/unsup
+
+SW-Keller#show version
+Cisco IOS XE Software, Version 17.09.05
+
+SW-Keller uptime is 12 weeks, 1 day, 5 hours, 40 minutes
+
+Switch Ports Model              SW Version        SW Image              Mode   
+------ ----- -----              ----------        ----------            ----   
+*    1 52    C9200L-48P-4G      17.09.05          CAT9K_LITE_IOSXE      INSTALL
+     2 28    C9200L-24P-4G      17.09.05          CAT9K_LITE_IOSXE      INSTALL
+
+Configuration register is 0x102
+
+SW-Keller#
+SW-Halle#show running-config
+Building configuration...
+
+Current configuration : 9120 bytes
+!
+version 15.2
+service password-encryption
+!
+hostname SW-Halle
+!
+enable secret 5 $1$pL9w$Yd3GkQz7RtVb2NxMs6HcJ1
+!
+switch 1 provision ws-c2960x-24ts-l
+!
+spanning-tree mode rapid-pvst
+!
+vlan 10
+ name Buero
+!
+vlan 30
+ name Drucker
+!
+vlan 40
+ name Telefonie
+!
+vlan 60
+ name Lager
+!
+vlan 99
+ name Management
+!
+interface GigabitEthernet1/0/1
+ description Halle Station 1
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/2
+ description Halle Station 2
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/3
+ description Halle Station 3
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/4
+ description Halle Station 4
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/5
+ description Halle Station 5
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/6
+ description Halle Station 6
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/7
+ description Halle Station 7
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/8
+ description Halle Station 8
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/9
+ description Halle Station 9
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/10
+ description Halle Buero 1
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/11
+ description Halle Buero 2
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/12
+ description Halle Buero 3
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport voice vlan 40
+!
+interface GigabitEthernet1/0/13
+ shutdown
+!
+interface GigabitEthernet1/0/14
+ shutdown
+!
+interface GigabitEthernet1/0/15
+ shutdown
+!
+interface GigabitEthernet1/0/16
+ shutdown
+!
+interface GigabitEthernet1/0/17
+ shutdown
+!
+interface GigabitEthernet1/0/18
+ shutdown
+!
+interface GigabitEthernet1/0/19
+ shutdown
+!
+interface GigabitEthernet1/0/20
+ shutdown
+!
+interface GigabitEthernet1/0/21
+ shutdown
+!
+interface GigabitEthernet1/0/22
+ shutdown
+!
+interface GigabitEthernet1/0/23
+ shutdown
+!
+interface GigabitEthernet1/0/24
+ shutdown
+!
+interface GigabitEthernet1/0/25
+ description Zu SW-Keller
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,30,40,60,99
+ switchport mode trunk
+!
+interface GigabitEthernet1/0/26
+ shutdown
+!
+interface GigabitEthernet1/0/27
+ shutdown
+!
+interface GigabitEthernet1/0/28
+ shutdown
+!
+interface Vlan99
+ ip address 198.51.100.3 255.255.255.0
+!
+no ip http server
+no ip http secure-server
+!
+line vty 0 4
+ transport input ssh
+!
+end
+
+SW-Halle#show interfaces status
+
+Port      Name               Status       Vlan       Duplex  Speed Type
+Gi1/0/1   Halle Station 1    connected    60         a-full a-1000 10/100/1000BaseTX
+Gi1/0/2   Halle Station 2    connected    60         a-full a-1000 10/100/1000BaseTX
+Gi1/0/3   Halle Station 3    connected    60         a-full a-1000 10/100/1000BaseTX
+Gi1/0/4   Halle Station 4    notconnect   60           auto   auto 10/100/1000BaseTX
+Gi1/0/5   Halle Station 5    connected    60         a-full a-1000 10/100/1000BaseTX
+Gi1/0/6   Halle Station 6    connected    60         a-full a-1000 10/100/1000BaseTX
+Gi1/0/7   Halle Station 7    connected    60         a-full a-1000 10/100/1000BaseTX
+Gi1/0/8   Halle Station 8    connected    60         a-full a-1000 10/100/1000BaseTX
+Gi1/0/9   Halle Station 9    connected    60         a-full a-1000 10/100/1000BaseTX
+Gi1/0/10  Halle Buero 1      connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/11  Halle Buero 2      connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/12  Halle Buero 3      connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/13                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/14                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/15                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/16                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/17                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/18                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/19                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/20                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/21                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/22                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/23                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/24                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/25  Zu SW-Keller       connected    trunk      a-full a-1000 1000BaseSX SFP
+Gi1/0/26                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/27                     disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/28                     disabled     1            auto   auto 10/100/1000BaseTX
+
+SW-Halle#show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Gi1/0/13, Gi1/0/14, Gi1/0/15, Gi1/0/16
+                                                Gi1/0/17, Gi1/0/18, Gi1/0/19, Gi1/0/20
+                                                Gi1/0/21, Gi1/0/22, Gi1/0/23, Gi1/0/24
+                                                Gi1/0/26, Gi1/0/27, Gi1/0/28
+10   Buero                            active    Gi1/0/10, Gi1/0/11, Gi1/0/12
+30   Drucker                          active
+40   Telefonie                        active
+60   Lager                            active    Gi1/0/1, Gi1/0/2, Gi1/0/3, Gi1/0/4
+                                                Gi1/0/5, Gi1/0/6, Gi1/0/7, Gi1/0/8
+                                                Gi1/0/9
+99   Management                       active
+1002 fddi-default                     act/unsup
+1003 token-ring-default               act/unsup
+1004 fddinet-default                  act/unsup
+1005 trnet-default                    act/unsup
+
+SW-Halle#show version
+Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(7)E8, RELEASE SOFTWARE (fc2)
+
+SW-Halle uptime is 40 weeks, 2 days, 7 hours, 3 minutes
+
+Switch Ports Model                     SW Version            SW Image                 
+------ ----- -----                     ----------            ----------               
+*    1 28    WS-C2960X-24TS-L          15.2(7)E8             C2960X-UNIVERSALK9-M     
+
+Configuration register is 0xF
+
+SW-Halle#

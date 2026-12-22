@@ -10,8 +10,8 @@ import { vlanColors } from '../../app/js/core/colors.js';
 import { EXAMPLE_SECRETS } from '../shared/secrets.js';
 
 const words = { column: (k) => k, state: (k) => k, mode: (p) => p.mode ?? 'unset', yes: 'yes', no: 'no', unknown: 'unknown', name: 'unnamed' };
-const pictureWords = { title: 'T', subtitle: '', state: (k) => k, vlans: 'VLANs', noName: '-', label: () => 'L', front: () => 'F', describe: (p) => `${p.id} ${p.description ?? ''}` };
-const picture = (sw) => svgFile(drawPicture(sw, layoutFronts(sw), vlanColors(sw.vlans), { ...pictureWords, title: sw.hostname ?? '' }));
+const pictureWords = { title: 'T', subtitle: '', state: (k) => k, vlans: 'VLANs', noName: '-', label: () => 'L', describe: (p) => `${p.id} ${p.description ?? ''}` };
+const picture = (sw) => svgFile(drawPicture([{ sw, fronts: layoutFronts(sw) }], vlanColors(sw.vlans), { ...pictureWords, title: sw.hostname ?? '' }));
 const example = (name) => readFile(new URL(`../../app/examples/${name}.txt`, import.meta.url), 'utf8');
 const config = (...lines) => analyze(['hostname SW-Test', '!', ...lines, '!', 'end'].join('\n'));
 
@@ -69,7 +69,7 @@ test('descriptions and VLAN names can be left out', async () => {
   for (const { name } of sw.vlans) if (name && name !== 'default') assert.ok(!files.includes(name), name);
 });
 
-for (const name of ['office', 'lab', 'capture']) {
+for (const name of ['office', 'lab', 'capture', 'stack']) {
   test(`${name}: no secret and no original line in any export`, async () => {
     const sw = anonymize(analyze(await example(name)));
     const files = picture(sw) + portsCsv(sw, words) + JSON.stringify(sw);

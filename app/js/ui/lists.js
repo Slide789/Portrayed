@@ -12,7 +12,7 @@ export function showVlans(sw, colors, onFilter) {
     swatch.style.backgroundColor = colors.get(vlan.id);
     const counts = { access: vlan.access.length, voice: vlan.voice.length, trunks: vlan.trunks.length };
     return el('li', {}, el('button', {
-      type: 'button', class: 'vlan', 'aria-pressed': 'false', 'data-vlan': vlan.id, onclick: () => onFilter({ type: 'vlan', vlan }),
+      type: 'button', class: 'vlan', 'aria-pressed': 'false', 'data-vlan': vlan.id, onclick: () => onFilter({ type: 'vlan', key: `vlan-${vlan.id}`, vlan }),
     }, swatch, el('span', { class: vlan.name ? 'vlan-name' : 'vlan-name quiet' }, vlan.name ?? t('vlans.noName')), el('span', { class: 'vlan-count' }, t('vlans.ports', counts))));
   }));
 }
@@ -61,7 +61,7 @@ export function showNotices(sw, fronts, chosenModel) {
   if (!sw.has.config) list.push(t('notice.noConfig'));
   if (nameless && !sw.has.vlans) list.push(t('notice.noNames', { n: nameless }));
   if (sw.has.config && !sw.configComplete) list.push(t('notice.incomplete'));
-  if (sw.otherHosts.length) list.push(t('notice.otherHosts', { hosts: sw.otherHosts.join(', '), name: sw.hostname }));
+  if (sw.otherHosts.length) list.push(t('notice.otherHosts', { hosts: sw.otherHosts.join(', ') }));
   if (sw.ignoredCommands.length) list.push(t('notice.ignored', { commands: sw.ignoredCommands.join(', ') }));
   const misfit = fronts.find((f) => !f.modelFits);
   if (misfit) list.push(t('model.misfit', { model: misfit.model.id }));

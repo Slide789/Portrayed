@@ -28,3 +28,9 @@ export function portSummary(port, sw) {
   if (port.description) parts.push(port.description);
   return parts.join(', ');
 }
+
+/** What stands on the name plate, with the number of a stack member. */
+export function frontLabel(sw, front) {
+  const inStack = new Set(sw.ports.filter((p) => p.kind === 'front').map((p) => p.member)).size > 1;
+  return [sw.hostname, inStack && t('result.member', { n: front.member })].filter(Boolean).join('  ');
+}
