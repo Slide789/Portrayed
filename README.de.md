@@ -72,11 +72,11 @@ nicht versteht, listet sie auf, statt sie zu verschlucken.
 
 ## Das Bild
 
-Die App kennt 325 Catalyst-Access-Modelle, vom 2950 bis zum 9300X und C9350.
+Die App kennt 364 Modelle, vom 2900 XL bis zum 9500 und C9350.
 Steht das Modell im Text, wird es erkannt, sonst wählst du es aus der Liste.
-Die Suche findet auch kurze Namen wie 2960G. Bei 294 davon folgt die Anordnung von Ports, Uplinks, Leuchten und Tasten den
-Abbildungen und Fotos in Ciscos Hardware-Handbüchern und Datenblättern. Oft
-steht eine Abbildung für alle Modelle derselben Bauform. Für die übrigen 31
+Die Suche findet auch kurze Namen wie 2960G. Bei 340 davon folgt die Anordnung
+von Ports, Uplinks, Leuchten und Tasten den Abbildungen und Fotos in Ciscos Hardware-Handbüchern und Datenblättern. Oft
+steht eine Abbildung für alle Modelle derselben Bauform. Für die übrigen 24
 gab es keine brauchbare Quelle. Sie werden neutral mit der richtigen Portzahl
 gezeichnet, und die App sagt das dazu.
 

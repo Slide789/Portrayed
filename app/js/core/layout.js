@@ -21,10 +21,11 @@ export function layoutFronts(sw, { model: chosen = null } = {}) {
   return members.map((member) => {
     const ports = front.filter((p) => p.member === member);
     const model = modelFor(sw, member, chosen);
-    let sides = model && splitSides(ports, model.down, model.bothNames ? model.up - 2 : 0);
+    const base = mainSlot(ports, model);
+    let sides = model && splitSides(ports, base, model.down, { secondNames: model.bothNames ? model.up - 2 : 0, laneOf: model.downKind === 'qsfp' ? (n) => Math.ceil(n / 4) : null });
     const sockets = model?.x2 ? model.up * 2 : model?.up;
     const modelFits = !model || (sides.up.every((s) => model.modular || s.n <= sockets) && sides.down.every((s) => s.n <= model.down));
-    if (!model || !modelFits) sides = splitSides(ports, guessDownCount(ports));
+    if (!model || !modelFits) sides = splitSides(ports, base, guessDownCount(ports, base));
     const { down } = sides;
     let { up } = sides;
     if (model && modelFits) {
@@ -49,7 +50,7 @@ function fill(slots, count) {
  * 4) if one of those is in use, else as one opening (n is 5 or 6).
  */
 function x2Slots(ports, { down, up }) {
-  const upper = (type, n) => ports.filter((p) => inMain(p) && (p.type === 'Te') === (type === 'Te') && p.port === n);
+  const upper = (type, n) => ports.filter((p) => inMain(p, 0) && (p.type === 'Te') === (type === 'Te') && p.port === n);
   return Array.from({ length: up }, (_, bay) => {
     const ten = upper('Te', bay + 1);
     const cages = [1, 2].map((i) => ({ n: bay * 2 + i, ports: upper('Gi', down + bay * 2 + i) }));
@@ -61,12 +62,22 @@ function x2Slots(ports, { down, up }) {
   }).flat();
 }
 
-const inMain = (p) => (p.module ?? 0) === 0;
+/**
+ * The middle number of the main ports is 0 (Gi1/0/1). Models such as the 4948
+ * call them Gi1/1 instead: slot 1 of a switch that has no slot 0.
+ */
+function mainSlot(ports, model) {
+  if (ports.some((p) => (p.module ?? 0) === 0)) return 0;
+  if (model?.firstSlot) return model.firstSlot;
+  return ports[0].member === null ? Math.min(...ports.map((p) => p.module)) : 0;
+}
+
+const inMain = (p, base) => (p.module ?? 0) === base;
 
 /** The interface type most of the main ports have, for example "Gi". */
-function mainType(ports) {
+function mainType(ports, base) {
   const counts = new Map();
-  for (const p of ports.filter(inMain)) counts.set(p.type, (counts.get(p.type) ?? 0) + 1);
+  for (const p of ports.filter((q) => inMain(q, base))) counts.set(p.type, (counts.get(p.type) ?? 0) + 1);
   return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
 
@@ -74,34 +85,40 @@ function mainType(ports) {
  * Without a model: 28 numbered ports are 24 plus 4 uplinks, 52 are 48 plus 4,
  * and so on. This only affects the position in the picture.
  */
-function guessDownCount(ports) {
-  const main = ports.filter(inMain);
-  const taken = takenNumbers(main);
-  const highest = Math.max(0, ...main.filter((p) => p.type === mainType(main) || !taken.has(p.port)).map((p) => p.port));
+function guessDownCount(ports, base) {
+  const main = ports.filter((p) => inMain(p, base));
+  const taken = takenNumbers(main, base);
+  const highest = Math.max(0, ...main.filter((p) => p.type === mainType(main, base) || !taken.has(p.port)).map((p) => p.port));
   const size = STANDARD_SIZES.findLast((s) => s <= highest);
   return size && highest - size <= 4 ? size : highest;
 }
 
-function takenNumbers(ports) {
-  const type = mainType(ports);
-  return new Set(ports.filter((p) => inMain(p) && p.type === type).map((p) => p.port));
+function takenNumbers(ports, base) {
+  const type = mainType(ports, base);
+  return new Set(ports.filter((p) => inMain(p, base) && p.type === type).map((p) => p.port));
 }
 
-/** secondNames: ports of the faster type that count from 1 come after this many uplinks. */
-function splitSides(ports, downCount, secondNames = 0) {
-  const type = mainType(ports);
-  const taken = takenNumbers(ports);
+/**
+ * secondNames: ports of the faster type that count from 1 come after this many
+ * uplinks. laneOf: cage of a 10-gigabit port on a split 40-gigabit port.
+ */
+function splitSides(ports, base, downCount, { secondNames = 0, laneOf = null } = {}) {
+  const lanes = new Set(laneOf ? ports.filter((p) => inMain(p, base) && p.type === 'Te') : []);
+  const cages = ports.filter((p) => !lanes.has(p));
+  const type = mainType(cages, base);
+  const taken = takenNumbers(cages, base);
   const down = new Map();
   const up = new Map();
   for (const port of ports) {
     // Mixed speeds count on (Gi1/0/1-40, Te1/0/41-48), separate uplinks start
     // again at 1 (Gi1/0/1-48 and Te1/0/1-2).
-    const isMain = inMain(port) && (port.type === type || !taken.has(port.port));
+    const isMain = inMain(port, base) && (port.type === type || !taken.has(port.port));
     let side = up;
     let n = port.port;
-    if (isMain && port.port <= downCount) side = down;
+    if (lanes.has(port)) [side, n] = [down, laneOf(port.port)];
+    else if (isMain && port.port <= downCount) side = down;
     else if (isMain) n = port.port - downCount;
-    else if (inMain(port)) n = port.port + secondNames;
+    else if (inMain(port, base)) n = port.port + secondNames;
     if (!side.has(n)) side.set(n, []);
     side.get(n).push(port);
   }

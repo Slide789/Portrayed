@@ -11,7 +11,9 @@ const PHYSICAL = [
   ['Te', 'TenGigabitEthernet'],
   ['Twe', 'TwentyFiveGigE'],
   ['Fo', 'FortyGigabitEthernet'],
+  ['Fif', 'FiftyGigE'],
   ['Hu', 'HundredGigE'],
+  ['Fou', 'FourHundredGigE'],
   ['Et', 'Ethernet'],
   ['Ap', 'AppGigabitEthernet'],
 ];

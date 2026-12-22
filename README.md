@@ -71,11 +71,11 @@ are listed instead of being dropped.
 
 ## The picture
 
-The app knows 325 Catalyst access models, from the 2950 to the 9300X and
+The app knows 364 models, from the 2900 XL to the 9500 and
 C9350. If the text names the model, it is picked for you, otherwise choose it
-from the list, which finds short names such as 2960G. For 294 of them, the arrangement of ports, uplinks, lights and
-buttons follows figures and photos in Cisco's hardware guides and data sheets.
-Often one figure covers all models of the same build. For the other 31 there
+from the list, which finds short names such as 2960G. For 340 of them, the
+arrangement of ports, uplinks, lights and buttons follows figures and photos in Cisco's hardware guides and data sheets.
+Often one figure covers all models of the same build. For the other 24 there
 was no usable source. They get a neutral drawing with the right number of
 ports, and the app tells you.
 
@@ -147,7 +147,7 @@ Installed from the browser menu, portrayed also works offline.
 
 ## Known limitations
 
-- Made for IOS and IOS XE on Catalyst access switches. NX-OS and modular
+- Made for IOS and IOS XE on fixed Catalyst switches. NX-OS and modular
   switches such as the Catalyst 9400 are not supported.
 - It has been tested with made-up outputs, not with a collection of real ones.
   If a line is not understood or a front looks wrong, please

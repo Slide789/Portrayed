@@ -14,6 +14,7 @@ const CELL = 40; // width of one RJ45 or SFP position
 const JACK_W = 34;
 const JACK_H = 30;
 const QSFP_W = 48;
+const PITCH = { qsfp: 58, wide: 114 }; // distance between wider main ports
 const WIDE_W = 104; // GBIC, X2 and XENPAK slots
 const EAR = 28;
 const PAD = 14;
@@ -158,7 +159,7 @@ function drawPort(slot, sockets, number, ctx) {
     const ring = { x: x - 2.5, y: at.ring, width: width + 5, height: 63, rx: 4 };
     const shown = sockets.length > 1 && state === 'connected' && kind !== used ? 'open' : state;
     under.push(h('rect', { class: 'port-ring', ...ring, fill: 'none', stroke: 'none' }));
-    if (led && (i === 0 || sockets[0].led?.x !== led.x)) over.push(drawLed(state, led.x, led.y, led.up, light));
+    if (led?.y && (i === 0 || sockets[0].led?.x !== led.x)) over.push(drawLed(state, led.x, led.y, led.up, light));
     over.push(text(cx, at.number, number, { 'font-size': 12, fill: light ? INK.dark : INK.light }),
       drawChip(port, x, at.chip, width, colors, light),
       kind === 'rj45' ? drawJack(port, shown, x, at.jack, isTop, colors, id) : drawCage(port, shown, x, at.jack, width, colors, id, kind === 'fiber'),
@@ -230,6 +231,7 @@ const service = (x, y, isTop, label, light, id, fill) => [
   text(x + JACK_W / 2, isTop ? y - 3.3 : y + JACK_H + 9.2, label, { 'font-size': 8.5, fill: INK.dark })];
 const CONSOLE = '#9ED3EA';
 const MGMT = '#F2D64B';
+const ALARM = '#EFA39A';
 
 const dots = (x, y, n, step, light) => Array.from({ length: n }, (_, i) => h('circle', { cx: x, cy: y + i * step, r: 2.6, fill: light ? '#9AA4AC' : '#10161C', stroke: light ? '#59646E' : '#9AA5AF', 'stroke-width': 0.8 }));
 
@@ -253,6 +255,25 @@ const SIDES = {
     ...dots(x + 45, v.rows[0].ring + 18, 4, 12, light), ...PARTS.mode.draw(x + 37, v.rows[1].jack + 13, light), ...upright(x + 62, v)] },
   tag: { width: 24, draw: (x, v, light) => [h('rect', { x: x - 8, y: TOP + 2, width: 20, height: v.height - TOP - 8, rx: 2, fill: 'none', stroke: '#59646E' }), small(x + 2, v.rows[1].ring, 'RFID', light)] },
   usb: { width: 24, draw: (x, v) => upright(x, v) },
+  consoleMgmt: { width: 106, draw: (x, v, light, id) => [
+    ...consoleOver('MGMT', x + 6, v, light, id), ...PARTS.beacon.draw(x + 53, v.rows[0].ring + 12), ...PARTS.mini.draw(x + 72, v.rows[0].ring + 12, light), ...dots(x + 58, v.rows[0].ring + 48, 4, 12, light), ...upright(x + 80, v)] },
+  mgmtUsb: { width: 92, draw: (x, v, light, id) => [
+    ...consoleOver('CONSOLE', x + 6, v, light, id), ...PARTS.mini.draw(x + 50, v.rows[0].ring + 12, light), ...dots(x + 54, v.rows[0].ring + 48, 5, 12, light), ...upright(x + 66, v)] },
+  slim: { width: 26, draw: (x, v, light) => [
+    ...dots(x + 6, v.rows[0].ring + 14, 5, 11, light), h('rect', { x: x + 2, y: v.rows[1].ring + 4, width: 8, height: 24, rx: 4, fill: '#0A0E12', stroke: '#87929C' }), h('circle', { cx: x + 6, cy: v.rows[1].ring + 42, r: 3.5, fill: '#F4F7F9', stroke: '#2C3A46' })] },
+  ventUsb: { width: 104, draw: (x, v, light) => [
+    h('rect', { x, y: v.rows[0].ring + 12, width: 56, height: 58, rx: 3, fill: '#2A3036' }), ...[0, 1, 2, 3].map((i) => h('path', { d: `M${x + 5} ${v.rows[0].ring + 21 + i * 13}h46`, stroke: '#8D99A5', 'stroke-width': 4 })),
+    ...dots(x + 6, v.rows[1].ring + 36, 1, 0, light), ...[0, 1, 2, 3].flatMap((i) => dots(x + 22 + i * 11, v.rows[1].ring + 36, 1, 0, light)), ...PARTS.usbA.draw(x + 66, v.rows[0].jack + 6, light),
+    h('rect', { x: x + 70, y: v.rows[1].jack + 4, width: 19, height: 18, rx: 2, fill: '#0A0E12', stroke: '#87929C' })] },
+  metro: { width: 296, draw: (x, v, light, id) => [
+    ...drawInlet(x - 4, v), h('rect', { x: x + 68, y: v.rows[1].ring - 14, width: 46, height: 26, rx: 2, fill: '#0A0E12', stroke: '#87929C' }), ...[0, 1, 2, 3].map((i) => h('circle', { cx: x + 76 + i * 10, cy: v.rows[1].ring - 1, r: 3, fill: '#8D99A5' })),
+    ...drawInlet(x + 120, v), ...SIDES.metroSmall.draw(x + 192, v, light, id)] },
+  metroSmall: { width: 104, draw: (x, v, light, id) => [
+    ...dots(x + 6, v.rows[0].ring + 14, 6, 13, light), ...service(x + 18, v.rows[1].jack, false, 'ALARM', light, id, ALARM), ...consoleOver('CONSOLE', x + 60, v, light, id)] },
+  industrial: { width: 136, draw: (x, v, light) => [
+    ...Array.from({ length: 14 }, (_, i) => dots(x + 4 + i * 7.4 + (i > 11 ? 4 : 0), v.rows[0].ring + 14, 2, 14, light)).flat(), ...Array.from({ length: 14 }, (_, i) => dots(x + 4 + i * 7.4, v.rows[0].ring + 50, 1, 0, light)).flat(),
+    h('rect', { x, y: v.rows[1].ring + 14, width: 104, height: 28, rx: 3, fill: '#5B3FA0', stroke: '#0C1014' }), h('circle', { cx: x + 12, cy: v.rows[1].ring + 28, r: 8, fill: '#8D99A5', stroke: '#0C1014' }),
+    h('circle', { cx: x + 122, cy: v.rows[0].ring + 34, r: 7, fill: '#F4F7F9', stroke: '#2FA04E', 'stroke-width': 2.5 }), ...dots(x + 122, v.rows[1].ring + 18, 1, 0, light)] },
   mgmtConsole: { width: 52, draw: (x, v, light, id) => [...service(x, v.rows[0].jack, true, 'MGMT', light, id, MGMT), ...service(x, v.rows[1].jack, false, 'CONSOLE', light, id, CONSOLE)] },
   modeUsbConsole: { width: 104, draw: (x, v, light, id) => [
     ...PARTS.mode.draw(x, v.rows[1].jack - 4, light), ...dots(x + 34, v.rows[0].ring + 16, 5, 11, light), ...PARTS.mini.draw(x + 25, v.rows[1].jack + 4, light),
@@ -281,28 +302,32 @@ export function drawFront(front, { colors = new Map(), title = '', label = '', d
   // Main ports, group by group
   const side = SIDES[spec.side];
   const portsLeft = EAR + PAD + (side?.width ?? 0);
+  const pitch = spec.pitch ?? PITCH[front.model?.downKind] ?? CELL;
+  const total = spec.grid.reduce((sum, n) => sum + n, 0);
   const columnOf = (n) => (n >= spec.single ? Math.floor((spec.single - 1) / spec.rows) + n - spec.single : Math.floor((n - 1) / spec.rows));
   const groups = [];
   let x = portsLeft + spec.lead;
   let column = 0;
   spec.grid.forEach((columns, i) => {
     const isBlank = i < spec.first;
-    const last = columnOf(Math.max(0, ...front.down.map((s) => s.n))) + 1;
+    const last = spec.byRow ? total : columnOf(Math.max(0, ...front.down.map((s) => s.n))) + 1;
     const used = isBlank ? 0 : Math.min(columns, Math.max(0, last - column));
-    groups.push({ x, width: columns * CELL - (CELL - JACK_W), columns, from: column, isBlank: !used });
+    groups.push({ x, width: columns * pitch - (pitch - widthOf(front.model?.downKind)), columns, from: column, isBlank: !used });
     if (used) column += columns;
-    x += columns * CELL + spec.gap;
+    x += columns * pitch + spec.gap;
   });
-  const groupsRight = x - spec.gap - (CELL - JACK_W);
+  const groupsRight = x - spec.gap - (pitch - widthOf(front.model?.downKind));
   const portsRight = groupsRight + spec.tail;
   const downPlaces = front.down.map((slot) => {
-    const at = columnOf(slot.n);
+    const at = spec.byRow ? (slot.n - 1) % total : columnOf(slot.n);
     const group = groups.findLast((g) => !g.isBlank && at >= g.from) ?? groups[0];
-    const row = spec.rows === 1 || slot.n >= spec.single ? 1 : (slot.n - 1) % 2;
-    const left = group.x + (at - group.from) * CELL;
-    const middle = left + JACK_W / 2;
-    const led = { x: spec.rows === 1 || slot.n >= spec.single ? middle : middle + (row ? 8 : -8), y: v.light, up: row === 0 };
-    return { slot, number: slot.port?.port ?? slot.n, sockets: [{ kind: front.model?.downKind ?? 'rj45', x: left, row, led }] };
+    const single = spec.rows === 1 || slot.n >= spec.single;
+    const row = spec.byRow ? Number(slot.n > total) : single ? 1 : (slot.n - 1) % 2;
+    const kind = spec.kinds?.[row] ?? front.model?.downKind ?? 'rj45';
+    const left = group.x + (at - group.from) * pitch;
+    const middle = left + widthOf(kind) / 2;
+    const led = { x: single ? middle : middle + (row ? 8 : -8), y: v.light, up: row === 0 };
+    return { slot, number: slot.port?.port ?? slot.n, sockets: spec.dualDown ? [{ kind: 'sfp', x: left, row: 0, led }, { kind: 'rj45', x: left, row: 1, led }] : [{ kind, x: left, row, led }] };
   });
 
   // Uplinks
@@ -313,7 +338,7 @@ export function drawFront(front, { colors = new Map(), title = '', label = '', d
   const centred = spec.module || (spec.up === 'row' && spec.grid.length === 4 && !spec.upTop);
   const upInner = Math.max(0, ...all.map((s) => s.col * CELL + widthOf(s.kind)), centred ? 4 * CELL : 0, spec.upTop ? 140 : 0);
   const upLeft = portsRight + (spec.module ? 34 : 26);
-  const upWidth = hasUplinks ? upInner + (spec.module ? 24 : 10) + (spec.inlet ? 92 : 0) : 0;
+  const upWidth = hasUplinks ? upInner + (spec.module ? 24 : 10) + (ENDS[spec.end]?.width ?? 0) : 0;
   const inset = centred && all.length ? (upInner - Math.max(...all.map((s) => s.col * CELL + widthOf(s.kind)))) / 2 : 0;
   const upPlaces = upSockets.map(({ slot, sockets }) => ({
     slot,
@@ -362,7 +387,8 @@ export function drawFront(front, { colors = new Map(), title = '', label = '', d
     spec.vents === 'top' && vent(ventsFrom, right - PAD, 8, 18),
     spec.vents === 'between' && [[portsLeft, groups[0].x], ...groups.map((g, i) => [g.x + g.width, groups[i + 1]?.x ?? Math.min(portsRight, g.x + g.width + 110)])]
       .map(([from, to]) => vent(from + 10, to - 10, v.rows[1].ring - 6, 58, true)),
-    spec.inlet && drawInlet(upLeft + upInner + 20, v),
+    spec.end && ENDS[spec.end].draw(upLeft + upInner + 20, v, light, id),
+    spec.service !== undefined && consoleOver('MGMT', upLeft + spec.service * CELL, v, light, id),
     spec.module && [
       h('rect', { x: upLeft - 14, y: 2, width: right - upLeft + 12, height: v.height - 4, rx: 3, fill: light ? '#E2E6E9' : '#C3C9CD', stroke: '#4A545E' }),
       screw(upLeft - 3, 14), screw(right - 14, 14),
@@ -372,6 +398,32 @@ export function drawFront(front, { colors = new Map(), title = '', label = '', d
     downPlaces.map((p) => drawPort(p.slot, p.sockets, p.number, ctx)),
     upPlaces.map((p) => drawPort(p.slot, p.sockets, p.number, spec.module ? { ...ctx, light: true } : ctx)));
 }
+
+/** Two stacked service sockets: the console and the management port. */
+const consoleOver = (lower, x, v, light, id) => {
+  const [a, b] = lower === 'MGMT' ? [CONSOLE, MGMT] : [MGMT, CONSOLE];
+  return [...service(x, v.rows[0].jack, true, lower === 'MGMT' ? 'CONSOLE' : 'MGMT', light, id, a), ...service(x, v.rows[1].jack, false, lower, light, id, b)];
+};
+
+/** The screw terminal for the power of an industrial switch. */
+const terminal = (x, v) => [
+  h('rect', { x, y: v.rows[0].ring + 8, width: 112, height: v.height - TOP - 24, rx: 4, fill: '#C22F2A', stroke: '#0C1014' }),
+  h('rect', { x: x + 10, y: v.rows[0].ring + 22, width: 92, height: v.height - TOP - 52, rx: 2, fill: '#2A3036', stroke: '#0C1014' }),
+  [0, 1].flatMap((row) => [0, 1, 2, 3].map((col) => h('circle', { cx: x + 24 + col * 21, cy: v.rows[row].ring + 40 - row * 6, r: 7, fill: '#8D99A5', stroke: '#0C1014' })))];
+const coax = (x, y, fill) => [h('circle', { cx: x, cy: y, r: 11, fill, stroke: '#0C1014' }), h('circle', { cx: x, cy: y, r: 4, fill: '#0A0E12' })];
+
+/** Parts right of the uplinks. */
+const ENDS = {
+  inlet: { width: 92, draw: (x, v) => drawInlet(x, v) },
+  usbConsole: { width: 112, draw: (x, v, light, id) => [
+    ...PARTS.mini.draw(x + 8, v.rows[0].ring + 12, light), ...PARTS.usbA.draw(x + 3, v.rows[0].jack + 6, light), ...service(x, v.rows[1].jack, false, 'CONSOLE', light, id, CONSOLE),
+    ...[0, 1, 2, 3].flatMap((i) => dots(x + 52 + i * 12, v.rows[0].ring + 24, 6, 13, light))] },
+  ie4010: { width: 214, draw: (x, v, light, id) => [...service(x, v.rows[0].jack, true, 'CONSOLE', light, id, CONSOLE), ...service(x, v.rows[1].jack, false, 'ALARM', light, id, ALARM),
+    ...PARTS.mini.draw(x + 48, v.rows[1].jack + 4, light), ...terminal(x + 84, v)] },
+  ie5000: { width: 214, draw: (x, v, light, id) => [
+    ...coax(x - 150, v.rows[0].jack + 14, '#D79B2C'), ...coax(x - 102, v.rows[0].jack + 14, '#C6CFD7'), ...coax(x - 54, v.rows[0].jack + 14, '#C6CFD7'), ...PARTS.mini.draw(x - 12, v.rows[0].jack + 6, light),
+    ...service(x + 40, v.rows[0].jack, true, 'TOD', light, id, '#C6CFD7'), ...service(x, v.rows[1].jack, false, 'CONSOLE', light, id, CONSOLE), ...service(x + 40, v.rows[1].jack, false, 'ALARM', light, id, ALARM), ...terminal(x + 84, v)] },
+};
 
 /** The socket for the power cable. */
 const drawInlet = (x, v) => [

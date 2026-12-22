@@ -9,6 +9,10 @@
 //   fiber    the downlinks are built-in fibre sockets
 //   fiberup  the uplinks are built-in fibre sockets
 //   gbic     the uplinks are GBIC slots
+//   gbicdown the downlinks are GBIC slots
+//   qsfp     the downlinks are QSFP cages
+//   slot1    the ports are named Te1/1 or, in a pair, Te1/1/1: the main ports
+//            are slot 1 instead of 0
 //   x2       the uplinks are X2 slots. Each takes one 10-gigabit module, or a
 //            converter with two SFP cages that have port numbers of their own
 //   both     the last two uplinks have two names: Gi1/0/15 and Te1/0/1 are the
@@ -23,6 +27,18 @@ const FAMILIES = [
     ['C1000FE-48T-4G C1000FE-48P-4G', 48, 4],
     ['C1000-8T-2G C1000-8P-2G C1000-8FP-2G C1000-8T-E-2G C1000-8P-E-2G C1000-8FP-E-2G', 8, 2],
     ['C1000-16T-2G C1000-16P-2G C1000-16FP-2G C1000-16T-E-2G C1000-16P-E-2G', 16, 2],
+  ]],
+  ['Catalyst 2900 XL', [
+    ['C2908-XL', 8, 0],
+    ['C2912-XL', 12, 0],
+    ['C2924-XL', 24, 0],
+    ['C2924C-XL', 22, 2, 'fiberup'],
+  ]],
+  ['Catalyst 2918', [
+    ['C2918-24TT', 24, 2, 'copper'],
+    ['C2918-24TC', 24, 2],
+    ['C2918-48TT', 48, 2, 'copper'],
+    ['C2918-48TC', 48, 2],
   ]],
   ['Catalyst 2940', [
     ['C2940-8TT', 8, 1, 'copper'],
@@ -96,7 +112,14 @@ const FAMILIES = [
     ['C2970G-24T', 24, 0],
     ['C2970G-24TS', 24, 4],
   ]],
+  ['Catalyst 3500 XL', [
+    ['C3508G-XL', 8, 0, 'gbicdown'],
+    ['C3512-XL', 12, 2, 'gbic'],
+    ['C3524-XL', 24, 2, 'gbic'],
+    ['C3548-XL', 48, 2, 'gbic'],
+  ]],
   ['Catalyst 3550', [
+    ['C3550-12T', 10, 2, 'gbic'],
     ['C3550-24 C3550-24PWR', 24, 2, 'gbic'],
     ['C3550-24-FX', 24, 2, 'gbic fiber'],
     ['C3550-48', 48, 2, 'gbic'],
@@ -165,6 +188,15 @@ const FAMILIES = [
     ['C3850-24S C3850-24XS', 24, 0, 'modular sfp'],
     ['C3850-48XS', 48, 4, 'sfp'],
   ]],
+  ['Catalyst 4500-X', [
+    ['C4500X-16SFP+ C4500X-F-16SFP+ C4500X-24X', 16, 0, 'modular sfp slot1'],
+    ['C4500X-32SFP+ C4500X-F-32SFP+ C4500X-40X', 32, 0, 'modular sfp slot1'],
+  ]],
+  ['Catalyst 4900', [
+    ['C4928-10GE', 24, 6, 'sfp slot1'],
+    ['C4948', 44, 4, 'slot1'],
+    ['C4948-10GE', 48, 2, 'slot1'],
+  ]],
   ['Catalyst 9200', [
     ['C9200-24T C9200-24P C9200-24PB C9200-24PXG', 24, 0, 'modular'],
     ['C9200-48T C9200-48P C9200-48PL C9200-48PB C9200-48PXG', 48, 0, 'modular'],
@@ -204,9 +236,33 @@ const FAMILIES = [
     ['C9300X-12Y', 12, 0, 'modular sfp'],
     ['C9300X-24Y', 24, 0, 'modular sfp'],
   ]],
+  ['Catalyst 9500', [
+    ['C9500-12Q', 12, 0, 'qsfp'],
+    ['C9500-24Q', 24, 0, 'qsfp'],
+    ['C9500-32C', 32, 0, 'qsfp'],
+    ['C9500-16X', 16, 0, 'modular sfp'],
+    ['C9500-40X', 40, 0, 'modular sfp'],
+    ['C9500-24Y4C', 24, 4, 'sfp'],
+    ['C9500-48Y4C', 48, 4, 'sfp'],
+    ['C9500X-28C8D', 36, 0, 'qsfp'],
+  ]],
   ['C9350', [
     ['C9350-24T C9350-24P C9350-24U C9350-24HX', 24, 0, 'modular'],
     ['C9350-48T C9350-48TX C9350-48P C9350-48U C9350-48HX C9350-48HXN', 48, 0, 'modular'],
+  ]],
+  ['Catalyst Digital Building', [
+    ['CDB-8U CDB-8P', 8, 2, 'copper'],
+  ]],
+  ['IE 4010', [
+    ['IE-4010-16S12P IE-4010-4S24P', 24, 4, 'slot1'],
+  ]],
+  ['IE 5000', [
+    ['IE-5000-12S12P-10G IE-5000-16S12P', 24, 4, 'slot1'],
+  ]],
+  ['ME 3400E', [
+    ['ME-3400E-24TS', 24, 2],
+    ['ME-3400EG-12CS', 12, 4],
+    ['ME-3400EG-2CS', 2, 2],
   ]],
 ];
 
@@ -222,7 +278,8 @@ export const MODELS = FAMILIES.flatMap(([family, rows]) => rows
       modular: has('modular'),
       x2: has('x2'),
       bothNames: has('both'),
-      downKind: has('sfp') ? 'sfp' : has('fiber') ? 'fiber' : 'rj45',
+      firstSlot: has('slot1') ? 1 : 0,
+      downKind: has('sfp') ? 'sfp' : has('fiber') ? 'fiber' : has('gbicdown') ? 'wide' : has('qsfp') ? 'qsfp' : 'rj45',
       upKind: has('copper') ? 'rj45' : 'sfp',
     }));
   })
@@ -234,15 +291,19 @@ export function getModel(id) {
   return byId.get(id) ?? null;
 }
 
+/** The 4500-X is sold as WS-C4500X-32SFP+ and may call itself WS-C4500X-32. */
+const shorten = (name) => String(name ?? '').toUpperCase().replace(/^WS-/, '').replace(/SFP\+?/, '');
+
 /**
  * Finds the model for a part number from the text, such as "WS-C2960X-48TS-L"
  * or "c9300-48p". Licence and region suffixes (-L, -E, -A) may follow.
  */
 export function findModel(partNumber) {
-  const name = String(partNumber ?? '').toUpperCase().replace(/^WS-/, '');
+  const name = shorten(partNumber);
   let best = null;
   for (const model of MODELS) {
-    if (name !== model.id && !name.startsWith(`${model.id}-`)) continue;
+    const id = shorten(model.id);
+    if (name !== id && !name.startsWith(`${id}-`)) continue;
     if (!best || model.id.length > best.id.length) best = model;
   }
   return best;

@@ -7,7 +7,7 @@ import { isDocumented, socketInUse } from '../../app/js/core/fronts.js';
 import { MODELS } from '../../app/js/core/models.js';
 
 const all = (node) => (typeof node === 'string' ? [] : [node, ...node.children.flatMap(all)]);
-const range = (type, count) => Array.from({ length: count }, (_, i) => `${type}${i + 1}`);
+const range = (type, count, from = 1) => Array.from({ length: count }, (_, i) => `${type}${from + i}`);
 
 /** Draws a model with every port named and returns the socket positions. */
 function socketsOf(model, names) {
@@ -21,13 +21,13 @@ function socketsOf(model, names) {
 
 test('every model that has no source for its front is known by name', () => {
   assert.deepEqual(MODELS.filter((m) => !isDocumented(m)).map((m) => m.id).sort(), [
-    'C2960L-16PS', 'C2960L-16TS', 'C2960L-8PS', 'C2960L-8TS', 'C2960L-SM-16PS', 'C2960L-SM-16TS', 'C2960L-SM-8PS', 'C2960L-SM-8TS',
     'C2960X-24PSQ', 'C2960X-24TS-LL', 'C2960X-48TS-LL',
     'C3650-12X48FD', 'C3650-12X48UR', 'C3650-8X24PD',
     'C3850-24P', 'C3850-24T', 'C3850-24U', 'C3850-48XS',
     'C9200-24PXG', 'C9200-48PXG',
     'C9300-24S', 'C9300L-24UXG-2Q', 'C9300L-24UXG-4X', 'C9300L-48UXG-2Q', 'C9300L-48UXG-4X', 'C9300LM-24U-4Y',
     'C9300X-12Y', 'C9300X-24HX', 'C9300X-48HX', 'C9300X-48HXN', 'C9300X-48TX',
+    'IE-4010-4S24P',
   ].sort());
 });
 
@@ -102,4 +102,53 @@ test('the socket in use is only named when the status names it', () => {
   assert.equal(socketInUse({ media: '10/100/1000BaseTX' }), 'rj45');
   assert.equal(socketInUse({ media: 'Not Present' }), null);
   assert.equal(socketInUse(null), null);
+});
+
+test('models that call their main ports slot 1 are drawn like the others', () => {
+  const { at, width } = socketsOf('C4948', range('Gi1/', 48));
+  assert.ok(at('Gi1/1')[0].x < width * 0.1);
+  assert.equal(at('Gi1/1')[0].x, at('Gi1/2')[0].x);
+  // The last four ports have an RJ45 socket next to the others and a cage.
+  const [socket, cage] = at('Gi1/47');
+  assert.ok(cage.x - socket.x > 100);
+  assert.equal(at('Gi1/45').length, 2);
+  assert.equal(at('Gi1/44').length, 1);
+});
+
+test('the 4500-X in a pair keeps slot 2 for the uplink module', () => {
+  const { at, width } = socketsOf('C4500X-16SFP+', [...range('Te1/1/', 16), ...range('Te1/2/', 8)]);
+  assert.ok(at('Te1/1/16')[0].x < width * 0.5);
+  assert.ok(at('Te1/2/1')[0].x > width * 0.7);
+  assert.equal(at('Te1/2/1')[0].x, at('Te1/2/2')[0].x);
+});
+
+test('industrial switches count along the upper row first', () => {
+  const { at } = socketsOf('IE-5000-12S12P-10G', [...range('Gi1/', 24), 'Te1/25', 'Te1/26', 'Te1/27', 'Te1/28']);
+  assert.equal(at('Gi1/1')[0].y, at('Gi1/12')[0].y);
+  assert.ok(at('Gi1/13')[0].y > at('Gi1/1')[0].y);
+  assert.equal(at('Gi1/13')[0].x, at('Gi1/1')[0].x);
+  assert.equal(at('Te1/25')[0].y, at('Gi1/24')[0].y);
+});
+
+test('the module of the 9500-16X has its QSFP cages on top of each other', () => {
+  const { at } = socketsOf('C9500-16X', [...range('Te1/0/', 16), 'Fo1/1/1', 'Fo1/1/2']);
+  assert.equal(at('Fo1/1/1')[0].x, at('Fo1/1/2')[0].x);
+  assert.ok(at('Fo1/1/1')[0].width > at('Te1/0/1')[0].width);
+});
+
+test('mixed 100 and 400 gigabit ports share one row of numbers', () => {
+  const { at } = socketsOf('C9500X-28C8D', [...range('Hu1/0/', 14), ...range('Fou1/0/', 8, 15), ...range('Hu1/0/', 14, 23)]);
+  assert.ok(at('Hu1/0/14')[0].x < at('Fou1/0/15')[0].x);
+  assert.ok(at('Fou1/0/22')[0].x < at('Hu1/0/23')[0].x);
+});
+
+test('dual-purpose main ports of the ME 3400EG have both sockets', () => {
+  const { at } = socketsOf('ME-3400EG-12CS', range('Gi0/', 16));
+  assert.equal(at('Gi0/12').length, 2);
+  assert.equal(at('Gi0/13').length, 1);
+});
+
+test('unused 10-gigabit lanes share the QSFP cage they belong to', () => {
+  const { at } = socketsOf('C9500-24Q', [...range('Fo1/0/', 24), ...range('Te1/0/', 96)]);
+  assert.equal(at('Fo1/0/24').length, 1);
 });

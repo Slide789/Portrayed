@@ -70,6 +70,9 @@ test('finds the model in part numbers from the text', () => {
   assert.equal(id('ws-c3650-48pq-e'), 'C3650-48PQ');
   assert.equal(id('c9300l-48t-4x'), 'C9300L-48T-4X');
   assert.equal(id('C9200-24T-A'), 'C9200-24T');
+  assert.equal(id('WS-C4500X-32'), 'C4500X-32SFP+');
+  assert.equal(id('WS-C2924-XL-EN'), 'C2924-XL');
+  assert.equal(id('ME-3400E-24TS-M'), 'ME-3400E-24TS');
   assert.equal(id('N9K-C9336C'), null);
   assert.equal(id(undefined), null);
 });
@@ -94,11 +97,13 @@ test('an X2 slot shows two cages only while a converter is in use', () => {
 test('the model list is consistent', () => {
   assert.equal(new Set(MODELS.map((m) => m.id)).size, MODELS.length);
   for (const m of MODELS) {
-    assert.ok(m.down >= 7 && m.down <= 48, m.id);
-    // The port count is part of the name of nearly every model.
-    const count = /-(?:SM-|F)?(?:\d+X)?(\d+)|\+(\d+)/.exec(m.id);
-    // On the 2960G the uplinks are part of that count.
-    assert.equal(Number(count[1] ?? count[2]), m.id.startsWith('C2960G') ? m.down + m.up : m.down, m.id);
+    assert.ok(m.down >= (m.id === 'ME-3400EG-2CS' ? 2 : 7) && m.down <= 48, m.id);
+    // The port count is part of the name of nearly every model. Some counts
+    // include the uplinks or the module, and some names add up several kinds of ports.
+    const sums = { 'C4500X-24X': 16, 'C4500X-40X': 32, 'C9500X-28C8D': 36, 'IE-4010-16S12P': 28, 'IE-4010-4S24P': 28, 'IE-5000-12S12P-10G': 28, 'IE-5000-16S12P': 28 };
+    const whole = /^(C2960G|C4928|C4948$|C2924C|C3550-12T|IE-)/.test(m.id);
+    const count = /^C\d\d(\d\d)(?:[CG]?-XL|-10GE|$)/.exec(m.id) ?? /-(?:SM-|F-?)?(?:\d+X(?=\d))?(\d+)|\+(\d+)/.exec(m.id.replace(/^[MI]E-/, ''));
+    assert.equal(sums[m.id] ?? Number(count[1] ?? count[2]), (whole ? m.down + m.up : m.down) - (m.id === 'C4928-10GE' ? 2 : 0), m.id);
     const uplinks = /-(\d)[GXYQ]$/.exec(m.id);
     if (uplinks) assert.equal(Number(uplinks[1]), m.up, m.id);
     assert.equal(getModel(m.id), m);
