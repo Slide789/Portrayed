@@ -152,7 +152,7 @@ weglassen.
 
 ## Bekannte Grenzen
 
-- Gemacht für IOS und IOS XE auf Catalyst-Access-Switches. NX-OS und modulare
+- Gemacht für IOS und IOS XE auf festen Catalyst-Switches. NX-OS und modulare
   Switches wie der Catalyst 9400 werden nicht unterstützt.
 - Getestet ist die App mit erfundenen Ausgaben, nicht mit einer Sammlung echter.
   Wird eine Zeile nicht verstanden oder sieht eine Front falsch aus,
