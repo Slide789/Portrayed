@@ -10,8 +10,18 @@ const COMMANDS = ['show running-config', 'show interfaces status', 'show vlan br
 
 const countRedacted = (text) => text.split('<redacted').length - 1;
 
-export function setupInput({ onText }) {
-  const field = $('source');
+/**
+ * A field for switch output with its form, file button and error line, all
+ * given by ID. onText(text) returns false if the text contains no ports.
+ */
+export function textField({ field: fieldId, form, file, openFile, error, onText }) {
+  const field = $(fieldId);
+  const showError = (message) => {
+    $(error).textContent = message;
+    $(error).hidden = !message;
+    if (message) field.setAttribute('aria-invalid', 'true');
+    else field.removeAttribute('aria-invalid');
+  };
 
   const reportSecrets = (before, after) => {
     if (countRedacted(after) > countRedacted(before)) toast(t('input.secretsRemoved'));
@@ -47,7 +57,7 @@ export function setupInput({ onText }) {
   field.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) submit();
   });
-  $('input-form').addEventListener('submit', (event) => {
+  $(form).addEventListener('submit', (event) => {
     event.preventDefault();
     submit();
   });
@@ -70,11 +80,27 @@ export function setupInput({ onText }) {
       showError(t('input.unreadable'));
     }
   };
-  $('file').addEventListener('change', (event) => {
+  $(file).addEventListener('change', (event) => {
     readFiles([...event.target.files]);
     event.target.value = '';
   });
-  $('open-file').addEventListener('click', () => $('file').click());
+  $(openFile).addEventListener('click', () => $(file).click());
+
+  const example = async (name) => {
+    try {
+      const response = await fetch(`./examples/${name}.txt`);
+      if (!response.ok) throw new Error(String(response.status));
+      load(await response.text());
+    } catch {
+      showError(t('input.exampleFailed'));
+    }
+  };
+  return { showError, readFiles, example };
+}
+
+/** The main field. dropTarget() names the field that gets dropped files. */
+export function setupInput({ onText, dropTarget }) {
+  const main = textField({ field: 'source', form: 'input-form', file: 'file', openFile: 'open-file', error: 'input-error', onText });
 
   // Files can be dropped anywhere on the page.
   let depth = 0;
@@ -87,20 +113,10 @@ export function setupInput({ onText }) {
     event.preventDefault();
     depth = 0;
     document.body.classList.remove('is-dragging');
-    readFiles([...event.dataTransfer.files]);
+    (dropTarget() ?? main).readFiles([...event.dataTransfer.files]);
   });
 
-  for (const button of document.querySelectorAll('[data-example]')) {
-    button.addEventListener('click', async () => {
-      try {
-        const response = await fetch(`./examples/${button.dataset.example}.txt`);
-        if (!response.ok) throw new Error(String(response.status));
-        load(await response.text());
-      } catch {
-        showError(t('input.exampleFailed'));
-      }
-    });
-  }
+  for (const button of document.querySelectorAll('[data-example]')) button.addEventListener('click', () => main.example(button.dataset.example));
 
   $('copy-commands').addEventListener('click', async () => {
     try {

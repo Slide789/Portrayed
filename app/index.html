@@ -54,6 +54,7 @@
               <label for="model" data-i18n="model.label">Model</label>
               <select id="model" class="input"></select>
             </div>
+            <button type="button" class="btn" id="compare-open" aria-haspopup="dialog" data-i18n="compare.open">Compare</button>
             <button type="button" class="btn" id="export-open" aria-haspopup="dialog" data-i18n="export.open">Export</button>
             <button type="button" class="btn" id="edit-text" aria-controls="input" data-i18n="input.edit">Add or change text</button>
             <button type="button" class="btn" id="start-over" data-i18n="input.new">Start over</button>
@@ -101,6 +102,19 @@
 
     <div class="wrap" id="result" hidden>
       <ul class="notices" id="notices" hidden></ul>
+      <section class="changes" id="changes" tabindex="-1" aria-labelledby="changes-title" hidden>
+        <h2 id="changes-title" data-i18n="compare.title">Changes</h2>
+        <p id="changes-summary"></p>
+        <div class="row">
+          <div class="state-switch" role="group" data-i18n-label="compare.picture">
+            <button type="button" id="show-before" data-i18n="compare.showBefore">Before</button>
+            <button type="button" id="show-after" data-i18n="compare.showAfter">After</button>
+          </div>
+          <button type="button" class="btn" id="changes-mark" data-key="changed" aria-pressed="false" data-i18n="hint.show">Highlight in the picture</button>
+          <button type="button" class="btn" id="compare-end" data-i18n="compare.end">End comparison</button>
+        </div>
+        <div id="changes-body"></div>
+      </section>
       <div class="columns">
         <section class="panel" id="details" tabindex="-1" aria-labelledby="details-title">
           <h2 id="details-title" data-i18n="details.title">Port details</h2>
@@ -132,6 +146,21 @@
 
   <footer class="footer"><div class="wrap"><p data-i18n="app.disclaimer">Not affiliated with Cisco.</p><button type="button" class="link" data-privacy aria-haspopup="dialog" data-i18n="privacy.open">Privacy</button></div></footer>
 
+  <dialog id="compare" aria-labelledby="compare-title">
+    <h2 id="compare-title"><label for="before" data-i18n="compare.paste">Paste the older state</label></h2>
+    <p class="quiet" id="before-hint" data-i18n="compare.hint"></p>
+    <form id="compare-form" novalidate>
+      <textarea id="before" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="before-hint before-error" data-i18n-placeholder="input.placeholder"></textarea>
+      <p class="error" id="before-error" role="alert" hidden></p>
+      <div class="row">
+        <button type="submit" class="btn btn-primary" data-i18n="compare.open">Compare</button>
+        <button type="button" class="btn" id="before-open" data-i18n="input.file">Open file</button>
+        <input type="file" id="before-file" accept=".txt,.log,.cfg,.conf,text/plain" multiple hidden>
+        <button type="button" class="btn" id="before-example" data-i18n="compare.example" hidden>Older example</button>
+        <button type="button" class="btn" id="compare-close" data-i18n="app.close">Close</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="export" aria-labelledby="export-title">
     <h2 id="export-title" data-i18n="export.title">Export</h2>
     <p data-i18n="export.secrets"></p>

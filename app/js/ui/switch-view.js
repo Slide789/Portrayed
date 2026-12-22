@@ -5,6 +5,7 @@ import { $, el, svgElement } from './dom.js';
 import { frontLabel, portSummary } from './words.js';
 
 const unitOf = (node) => Number(node.closest('[data-unit]').dataset.unit);
+const onFront = ({ sw, changed }) => sw.ports.filter((p) => p.kind === 'front' && changed.has(p.id)).length;
 const STATES = ['connected', 'notconnect', 'disabled', 'err-disabled', 'unknown', 'other'];
 
 export class SwitchView {
@@ -45,15 +46,15 @@ export class SwitchView {
 
   /** units: [{ sw, fronts }]. Several switches get a button with their name. */
   show(units, colors) {
-    this.rack.replaceChildren(...units.map(({ sw, fronts }, unit) => el('div', { class: 'unit', 'data-unit': unit },
+    this.rack.replaceChildren(...units.map(({ sw, fronts, changed }, unit) => el('div', { class: 'unit', 'data-unit': unit },
       units.length > 1 && el('button', { type: 'button', class: 'unit-name', 'aria-pressed': 'false', onclick: () => this.onActivate(unit) }, sw.hostname ?? t('result.unnamed')),
       fronts.map((front, i) => this.wrap(drawFront(front, {
-        colors, label: frontLabel(sw, front), id: `front${unit}-${i}`,
+        colors, changed, label: frontLabel(sw, front), id: `front${unit}-${i}`,
         title: t('result.front', { name: frontLabel(sw, front) || t('result.unnamed') }),
-        describe: (port) => portSummary(port, sw),
+        describe: (port) => portSummary(port, sw) + (changed.has(port.id) ? `, ${t('state.changed')}` : ''),
       }))))));
     this.ports[0]?.setAttribute('tabindex', '0');
-    this.showKey(units.flatMap((u) => u.fronts));
+    this.showKey(units.flatMap((u) => u.fronts), units.reduce((sum, u) => sum + onFront(u), 0));
     this.skipBlankPanels();
   }
 
@@ -72,7 +73,7 @@ export class SwitchView {
     for (const button of this.rack.querySelectorAll('.unit-name')) button.setAttribute('aria-pressed', String(unitOf(button) === unit));
   }
 
-  showKey(fronts) {
+  showKey(fronts, changed) {
     const slots = fronts.flatMap((f) => [...f.down, ...f.up]);
     const ports = slots.map((s) => s.port).filter(Boolean);
     const absent = slots.length - ports.length;
@@ -81,6 +82,7 @@ export class SwitchView {
     }, svgElement(drawKeyIcon(state)), el('span', {}, t(`state.${state}`)), el('b', {}, String(count))));
     const list = STATES.map((state) => [state, ports.filter((p) => p.state === state).length]);
     list.push(['trunk', ports.filter((p) => p.mode === 'trunk').length]);
+    list.push(['changed', changed]);
     $('key').replaceChildren(...list.filter(([, count]) => count).map(([state, count]) => entry(state, count)),
       ...(absent ? [el('li', { class: 'key-entry is-static' }, svgElement(drawKeyIcon('unknown')), el('span', {}, t('state.absent')), el('b', {}, String(absent)))] : []));
     $('key').hidden = false;

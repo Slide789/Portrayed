@@ -27,7 +27,8 @@ const FDDI = [[1002, 'fddi-default', 'act/unsup', []], [1003, 'token-ring-defaul
 
 /* ------------------------------------------- office.txt: 48 ports, all four */
 
-function office() {
+/** old = true: the same switch some weeks earlier, to try the comparison. */
+function office(old = false) {
   const host = 'SW-Etage2';
   const ports = []; // [short, description, settings lines, status fields]
   const access = (n, description, vlan, state, { voice, extra = [], speed = 'a-1000', duplex = 'a-full' } = {}) => {
@@ -43,30 +44,31 @@ function office() {
     const room = rooms[Math.floor((n - 1) / 2)];
     access(n, `Raum ${room} Platz ${n % 2 ? 'A' : 'B'}`, 10, [5, 8, 13, 14].includes(n) ? 'notconnect' : 'connected', { voice: 40, extra: edge });
   }
-  access(19, 'Raum 2.10 Buchhaltung', 20, 'connected', { voice: 40, extra: [' switchport port-security maximum 2', ' switchport port-security', ...edge] });
-  access(20, 'Raum 2.10 Buchhaltung', 20, 'connected', { voice: 40, extra: [' switchport port-security maximum 2', ' switchport port-security', ...edge] });
+  access(19, 'Raum 2.10 Buchhaltung', old ? 10 : 20, 'connected', { voice: 40, extra: [' switchport port-security maximum 2', ' switchport port-security', ...edge] });
+  access(20, 'Raum 2.10 Buchhaltung', old ? 10 : 20, 'connected', { voice: 40, extra: [' switchport port-security maximum 2', ' switchport port-security', ...edge] });
   access(21, 'Raum 2.11 Personal', 20, 'connected', { voice: 40, extra: edge });
-  access(22, 'Raum 2.11 Personal', 20, 'err-disabled', { voice: 40, extra: edge });
+  access(22, 'Raum 2.11 Personal', 20, old ? 'connected' : 'err-disabled', { voice: 40, extra: edge });
   access(23, 'Raum 2.12 Leitung', 20, 'notconnect', { voice: 40, extra: edge });
-  access(24, 'Raum 2.12 Leitung', 20, 'connected', { voice: 40, extra: edge });
+  access(24, 'Raum 2.12 Leitung', 20, old ? 'notconnect' : 'connected', { voice: 40, extra: edge });
   access(25, 'Drucker Flur Nord', 30, 'connected', { extra: edge, speed: 'a-100' });
   access(26, 'Drucker Flur Sued', 30, 'connected', { extra: edge });
-  access(27, 'Plotter', 30, 'notconnect', { extra: edge });
+  access(27, old ? 'Plotter Bauabteilung' : 'Plotter', 30, 'notconnect', { extra: edge });
   access(28, 'Scanner Poststelle', 30, 'connected', { extra: edge, speed: 'a-100' });
   for (let n = 29; n <= 32; n++) {
+    if (old && n === 32) { access(n, 'Raum 2.14', 10, 'notconnect', { extra: edge }); continue; }
     ports.push([n, `AP Flur ${n - 28}`, [' switchport trunk native vlan 99', ' switchport trunk allowed vlan 10,50,99', ' switchport mode trunk', ' spanning-tree portfast trunk'],
       ['connected', 'trunk', 'a-full', 'a-1000']]);
   }
   access(33, 'Kamera Eingang', 60, 'connected', { extra: edge, speed: 'a-100' });
   access(34, 'Kamera Treppe', 60, 'connected', { extra: edge, speed: 'a-100' });
   access(35, 'Kamera Lager', 60, 'notconnect', { extra: edge });
-  access(36, 'Tuerstation', 60, 'connected', { speed: 'a-100' });
+  access(36, 'Tuerstation', 60, 'connected', { speed: 'a-100', extra: old ? edge : [] });
   for (let n = 37; n <= 40; n++) ports.push([n, null, [], ['notconnect', 1, 'auto', 'auto']]);
-  for (let n = 41; n <= 46; n++) ports.push([n, 'Reserve', [' switchport access vlan 999', ' switchport mode access', ' shutdown'], ['disabled', 999, 'auto', 'auto']]);
+  for (let n = 41; n <= 46; n++) ports.push(old && n <= 43 ? [n, null, [], ['notconnect', 1, 'auto', 'auto']] : [n, 'Reserve', [' switchport access vlan 999', ' switchport mode access', ' shutdown'], ['disabled', 999, 'auto', 'auto']]);
   access(47, 'Messplatz IT', 70, 'connected', {});
   access(48, 'Konsole USV', 99, 'connected', { speed: 'a-100' });
 
-  const trunkLines = [' switchport trunk native vlan 99', ' switchport trunk allowed vlan 10,20,30,40,50,60', ' switchport trunk allowed vlan add 70,99', ' switchport mode trunk'];
+  const trunkLines = [' switchport trunk native vlan 99', ' switchport trunk allowed vlan 10,20,30,40,50,60', ` switchport trunk allowed vlan add ${old ? '99' : '70,99'}`, ' switchport mode trunk'];
   const c = [];
   c.push('Building configuration...', '', 'Current configuration : 14873 bytes', '!', '! Last configuration change at 09:14:22 CET Mon Mar 3 2025 by netzwerk', '!',
     'version 17.9', 'service timestamps debug datetime msec', 'service timestamps log datetime msec', 'service password-encryption', '!', `hostname ${host}`, '!',
@@ -76,7 +78,7 @@ function office() {
     'crypto pki trustpoint TP-self-signed-1', ' enrollment selfsigned', ' revocation-check none', '!',
     'crypto pki certificate chain TP-self-signed-1', ' certificate self-signed 01', '  30820330 30820218 A0030201 02020101', '  4D3A7F21 9C0E55B8 1277AA03', '  \tquit', '!',
     'spanning-tree mode rapid-pvst', 'spanning-tree extend system-id', '!');
-  for (const [id, name] of [[10, 'Buero'], [20, 'Verwaltung'], [30, 'Drucker'], [40, 'Telefonie'], [50, 'WLAN-Gaeste'], [60, 'Kameras'], [99, 'Management'], [999, 'Geparkt']]) c.push(`vlan ${id}`, ` name ${name}`, '!');
+  for (const [id, name] of [[10, 'Buero'], [20, 'Verwaltung'], [30, 'Drucker'], [40, 'Telefonie'], [50, old ? 'Gaeste' : 'WLAN-Gaeste'], [60, 'Kameras'], [99, 'Management'], [999, 'Geparkt']]) c.push(`vlan ${id}`, ` name ${name}`, '!');
   c.push('interface Port-channel1', ' description Zum Verteiler', ...trunkLines, '!', 'interface GigabitEthernet0/0', ' vrf forwarding Mgmt-vrf', ' no ip address', ' shutdown', '!');
   for (const [n, description, settings] of ports) c.push(`interface GigabitEthernet1/0/${n}`, ...(description ? [` description ${description}`] : []), ...settings, '!');
   for (let n = 1; n <= 4; n++) {
@@ -103,11 +105,11 @@ function office() {
   const voice = ports.filter(([, , settings]) => settings.some((l) => l.includes('voice vlan 40'))).map(([n]) => `Gi1/0/${n}`);
   // VLAN 70 is assigned to a port but missing here, a typical mistake.
   const table = vlanTable([[1, 'default', 'active', [...inVlan(1), 'Te1/1/3', 'Te1/1/4', 'Ap1/0/1']], [10, 'Buero', 'active', inVlan(10)], [20, 'Verwaltung', 'active', inVlan(20)],
-    [30, 'Drucker', 'active', inVlan(30)], [40, 'Telefonie', 'active', voice], [50, 'WLAN-Gaeste', 'active', []], [60, 'Kameras', 'active', inVlan(60)],
+    [30, 'Drucker', 'active', inVlan(30)], [40, 'Telefonie', 'active', voice], [50, old ? 'Gaeste' : 'WLAN-Gaeste', 'active', []], [60, 'Kameras', 'active', inVlan(60)],
     [99, 'Management', 'active', inVlan(99)], [999, 'Geparkt', 'active', inVlan(999)], ...FDDI]);
 
   const version = ['Cisco IOS XE Software, Version 17.09.04a', 'Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)', '',
-    `${host} uptime is 31 weeks, 4 days, 2 hours, 11 minutes`, 'System returned to ROM by Reload Command', '', 'Model Number                       : C9300L-48T-4X', '',
+    `${host} uptime is ${old ? 27 : 31} weeks, 4 days, 2 hours, 11 minutes`, 'System returned to ROM by Reload Command', '', 'Model Number                       : C9300L-48T-4X', '',
     'Switch Ports Model              SW Version        SW Image              Mode   ', '------ ----- -----              ----------        ----------            ----   ',
     '*    1 53    C9300L-48T-4X      17.09.04a         CAT9K_IOSXE           INSTALL', '', 'Configuration register is 0x102'];
 
@@ -232,7 +234,7 @@ function stack() {
   return [...keller, ...halle].join('\n');
 }
 
-export const EXAMPLES = { 'office.txt': office, 'lab.txt': lab, 'capture.txt': capture, 'stack.txt': stack };
+export const EXAMPLES = { 'office.txt': () => office(), 'office-before.txt': () => office(true), 'lab.txt': lab, 'capture.txt': capture, 'stack.txt': stack };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await mkdir(dir, { recursive: true });

@@ -126,12 +126,18 @@ function drawLed(state, cx, cy, up, light) {
   return h('path', { d, fill: open ? 'none' : (LED[state] === '#14191E' ? off : LED[state]), stroke: open ? (light ? '#4A545E' : '#8D99A5') : '#0C1014', 'stroke-width': open ? 1 : 0.75, 'stroke-linejoin': 'round' });
 }
 
+/** A changed port: a sign of its own, so it does not depend on colour. */
+function drawChanged(x, y) {
+  return [h('rect', { x, y, width: 14, height: 14, rx: 7, fill: '#D6218F', stroke: '#FFFFFF', 'stroke-width': 1.5 }),
+    h('path', { d: `M${x + 7} ${y + 3.6}l3.4 6.2h-6.8z`, fill: 'none', stroke: '#FFFFFF', 'stroke-width': 1.5, 'stroke-linejoin': 'round' })];
+}
+
 /**
  * One port. sockets: [{ kind, x, row, led: { x, y, up } }]. Two sockets are
  * two ways to use the same port; the plug is drawn only where the text says.
  */
 function drawPort(slot, sockets, number, ctx) {
-  const { colors, id, describe, selected, light, rows } = ctx;
+  const { colors, id, describe, selected, light, rows, changed } = ctx;
   const { port } = slot;
   const state = port?.state ?? (ctx.blank ? 'notconnect' : 'unknown');
   const used = sockets.length > 1 && state === 'connected' ? socketInUse(port) : null;
@@ -156,6 +162,7 @@ function drawPort(slot, sockets, number, ctx) {
       port?.channel && [
         h('rect', { x: cx - 13, y: at.jack + (isTop ? -4 : JACK_H - 8), width: 26, height: 12, rx: 2, fill: '#FFFFFF', stroke: '#10161C', 'stroke-width': 0.75 }),
         text(cx, at.jack + (isTop ? 5.5 : JACK_H + 1.5), `Po${port.channel.id}`, { 'font-size': 10.5, fill: '#10161C' })]);
+    if (port && changed.has(port.id)) over.push(drawChanged(x + width - 9, at.jack + (isTop ? -5 : JACK_H - 9)));
     hits.push(h('rect', { class: 'port-hit', ...ring, fill: 'transparent' }));
   });
   return h('g', attrs, under, over.flat(), hits);
@@ -249,15 +256,15 @@ const reset = (x, v, light) => [h('circle', { cx: x + 9, cy: v.rows[1].jack + 2,
 /**
  * Draws one front. options: colors (Map of VLAN colours), title, label (text
  * on the name plate), describe(port) (text for screen readers), selected
- * (port ID), id (prefix for gradient names, unique on the page), blank (an
+ * (port ID), changed (set of port IDs to mark), id (prefix for gradient names, unique on the page), blank (an
  * empty front without any data, shown before text is pasted).
  */
-export function drawFront(front, { colors = new Map(), title = '', label = '', describe = () => '', selected = null, id = 'front', blank = false } = {}) {
+export function drawFront(front, { colors = new Map(), title = '', label = '', describe = () => '', selected = null, id = 'front', blank = false, changed = new Set() } = {}) {
   const spec = arrangementOf(front);
   const body = BODIES[spec.body];
   const { light } = body;
   const v = verticals(spec.leds);
-  const ctx = { colors, id, describe, selected, blank, light, rows: v.rows };
+  const ctx = { colors, id, describe, selected, blank, light, rows: v.rows, changed };
 
   // Main ports, group by group
   const side = SIDES[spec.side];
@@ -367,7 +374,7 @@ export function drawKeyIcon(state) {
   const id = `key-${state}`;
   return h('svg', { viewBox: `-1 -1 ${JACK_W + 2} ${JACK_H + 2}`, width: 30, height: 28, 'aria-hidden': 'true', focusable: 'false' },
     gradients(id),
-    state === 'trunk'
+    state === 'changed' ? drawChanged(10, 8) : state === 'trunk'
       ? drawChip({ mode: 'trunk' }, 0, 8, JACK_W, new Map())
       : drawJack(null, state, 0, 0, false, new Map(), id));
 }

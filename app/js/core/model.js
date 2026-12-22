@@ -222,6 +222,10 @@ function buildPort({ info, entry, row, brief }) {
     inConfig: !!entry,
     inStatus: !!row,
     notes,
+    // For comparing: what each source says on its own.
+    settings: entry ? s : null,
+    statusVlan: row?.vlan ?? null,
+    statusName: row?.name ?? null,
     configLines: lines,
     statusLine: row ? { n: row.n, text: row.text } : null,
     briefLine: brief ? { n: brief.n, text: brief.text } : null,

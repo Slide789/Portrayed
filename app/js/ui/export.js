@@ -38,8 +38,8 @@ async function fontCss(tree) {
   return faces.join('');
 }
 
-async function pictureFile(switches, models, hidden) {
-  const units = switches.map((sw, i) => ({ sw, fronts: layoutFronts(sw, { model: models[i] || null }) }));
+async function pictureFile(switches, { models, changed }, hidden) {
+  const units = switches.map((sw, i) => ({ sw, changed: changed[i], fronts: layoutFronts(sw, { model: models[i] || null }) }));
   const tree = drawPicture(units, vlanColors(mergeVlans(switches)), {
     title: switches.map((sw) => sw.hostname ?? t('result.unnamed')).join(', '),
     subtitle: switches.every((sw) => sw.has.status) ? '' : t('export.linkUnknown'),
@@ -94,7 +94,7 @@ const MAKERS = {
   },
 };
 
-/** current() returns { switches, models } at the moment of the click. */
+/** current() returns { switches, models, changed } at the moment of the click. */
 export function setupExport(current) {
   const say = (text, isError = false) => {
     $('export-status').textContent = text;
@@ -107,10 +107,10 @@ export function setupExport(current) {
   $('export-close').addEventListener('click', () => $('export').close());
   for (const button of document.querySelectorAll('[data-export]')) {
     button.addEventListener('click', async () => {
-      const { switches, models } = current();
+      const { switches, ...rest } = current();
       const chosen = Object.fromEntries(Object.entries(OPTIONS).map(([key, id]) => [key, $(id).checked]));
       try {
-        const [blob, name] = await MAKERS[button.dataset.export](anonymizeAll(switches, chosen), models, chosen);
+        const [blob, name] = await MAKERS[button.dataset.export](anonymizeAll(switches, chosen), rest, chosen);
         save(blob, name);
         say(t('export.saved', { name }));
       } catch {

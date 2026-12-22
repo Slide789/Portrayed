@@ -4,11 +4,13 @@ import { analyzeAll, portsOfVlan, searchPorts } from './core/model.js';
 import { layoutFronts } from './core/layout.js';
 import { vlanColors } from './core/colors.js';
 import { mergeVlans } from './core/vlans.js';
+import { changedIds, compareSwitch, pairSwitches } from './core/compare.js';
 import { MODELS } from './core/models.js';
 import { detectLanguage, getLanguage, onLanguageChange, setLanguage, t } from './i18n.js';
 import { setupThemeSwitch } from './ui/theme.js';
 import { announce, toast } from './ui/announce.js';
 import { setupInput, showError } from './ui/input.js';
+import { setupCompare, showChanges } from './ui/compare.js';
 import { setupExport } from './ui/export.js';
 import { SwitchView } from './ui/switch-view.js';
 import { showDetails } from './ui/details.js';
@@ -17,8 +19,11 @@ import { showHints } from './ui/hints.js';
 import { $, el } from './ui/dom.js';
 
 const state = {
-  switches: [], // the analysed switches, already redacted
-  units: [], // [{ sw, fronts }], what the picture shows
+  switches: [], // the switches on show, already redacted: after or before
+  after: [], // the current state
+  before: null, // an older state to compare with
+  pairs: [], // [{ before, after, result }], one per switch
+  units: [], // [{ sw, fronts, changed }], what the picture shows
   active: 0, // the switch that the lists below the picture are about
   hints: [],
   colors: new Map(),
@@ -27,6 +32,8 @@ const state = {
   filter: null, // { type: 'vlan' | 'state' | 'hint' | 'search', key, ... }
 };
 const activeSwitch = () => state.switches[state.active] ?? null;
+const showing = () => (state.before && state.switches === state.before ? 'before' : 'after');
+const pairOf = (sw) => state.pairs.find((p) => p.before === sw || p.after === sw) ?? null;
 const chosenModel = (sw) => state.models.get(sw.hostname) ?? '';
 
 const view = new SwitchView({ onSelect: selectPort, onFilter: toggleFilter, onActivate: activate });
@@ -36,7 +43,8 @@ const view = new SwitchView({ onSelect: selectPort, onFilter: toggleFilter, onAc
 function useText(text) {
   const switches = analyzeAll(text);
   if (switches[0].isEmpty) return false;
-  Object.assign(state, { switches, active: 0, selected: null, filter: null });
+  Object.assign(state, { switches, after: switches, active: 0, selected: null, filter: null });
+  compare();
   $('search').value = '';
   render();
   showInput(false);
@@ -46,6 +54,50 @@ function useText(text) {
   $('switch-name').focus({ preventScroll: true });
   scrollTo({ top: 0 });
   return true;
+}
+
+/** Compares again after either of the two texts has changed. */
+function compare() {
+  state.pairs = state.before ? pairSwitches(state.before, state.after)
+    .map((pair) => ({ ...pair, result: pair.before && pair.after ? compareSwitch(pair.before, pair.after) : null })) : [];
+}
+
+function useOldText(text) {
+  const before = analyzeAll(text);
+  if (before[0].isEmpty) return false;
+  const sw = pairOf(activeSwitch())?.after ?? activeSwitch();
+  Object.assign(state, { before, switches: state.after, active: Math.max(0, state.after.indexOf(sw)), selected: null, filter: null });
+  compare();
+  render();
+  $('changes').focus({ preventScroll: true });
+  $('changes').scrollIntoView({ block: 'nearest' });
+  announce($('changes-summary').textContent);
+  return true;
+}
+
+/** Shows the picture of one of the two states, on the same switch. */
+function showState(side) {
+  if (!state.before || side === showing()) return;
+  const partner = pairOf(activeSwitch())?.[side];
+  const switches = state[side];
+  if (state.filter?.type === 'hint') state.filter = null;
+  Object.assign(state, { switches, active: Math.max(0, switches.indexOf(partner)) });
+  if (!activeSwitch().ports.some((p) => p.id === state.selected)) state.selected = null;
+  render();
+}
+
+function endComparison() {
+  showState('after');
+  Object.assign(state, { before: null, pairs: [], filter: null });
+  $('before').value = '';
+  render();
+  $('compare-open').focus();
+}
+
+/** A removed port only exists in the old state, a new one only in the new. */
+function selectChanged(id, options) {
+  if (!activeSwitch().ports.some((p) => p.id === id)) showState(showing() === 'after' ? 'before' : 'after');
+  selectPort(id, options);
 }
 
 function render() {
@@ -60,12 +112,14 @@ function render() {
     view.showBlank();
     return;
   }
-  state.units = state.switches.map((one) => ({ sw: one, fronts: layoutFronts(one, { model: chosenModel(one) || null }) }));
-  state.colors = vlanColors(mergeVlans(state.switches));
+  state.units = state.switches.map((one) => ({ sw: one, fronts: layoutFronts(one, { model: chosenModel(one) || null }), changed: changesOn(one) }));
+  state.colors = vlanColors(mergeVlans([...state.after, ...(state.before ?? [])]));
   view.show(state.units, state.colors);
   renderActive();
   applyFilter();
 }
+
+const changesOn = (sw) => { const result = pairOf(sw)?.result; return result ? changedIds(result) : new Set(); };
 
 /** Everything around the picture, for the active switch. */
 function renderActive() {
@@ -78,6 +132,7 @@ function renderActive() {
   showVlans(sw, state.colors, toggleFilter);
   showTables(sw, state.colors, selectPort);
   showUnknown(sw);
+  showChanges(state.before && (pairOf(sw) ?? { before: null, after: sw }), { showing: showing(), onSelect: selectChanged });
   state.hints = showHints(sw, { onSelect: selectPort, onFilter: toggleFilter });
   renderDetails();
   view.activate(state.active);
@@ -148,6 +203,7 @@ function matchOf(filter, sw) {
     return { ids: new Set([...access, ...voice]), via: trunks, access, voice };
   }
   if (filter.type === 'search') return { ids: new Set(searchPorts(sw, filter.query).map((p) => p.id)) };
+  if (filter.key === 'changed') return { ids: changesOn(sw) };
   if (filter.type === 'hint') return { ids: new Set(sw === activeSwitch() ? filter.ids : []) };
   return { ids: new Set(sw.ports.filter((p) => p.kind === 'front' && (filter.key === 'trunk' ? p.mode === 'trunk' : p.state === filter.key)).map((p) => p.id)) };
 }
@@ -186,8 +242,15 @@ function showInput(open) {
   $('edit-text').setAttribute('aria-expanded', String(open));
 }
 
-setupInput({ onText: useText });
-setupExport(() => ({ switches: state.switches, models: state.switches.map(chosenModel) }));
+const oldText = setupCompare({
+  onText: useOldText,
+  onShow: showState,
+  onEnd: endComparison,
+  onMark: () => toggleFilter({ type: 'state', key: 'changed' }),
+  isExample: () => state.after[0]?.hostname === 'SW-Etage2',
+});
+setupInput({ onText: useText, dropTarget: () => ($('compare').open ? oldText : null) });
+setupExport(() => ({ switches: state.switches, models: state.switches.map(chosenModel), changed: state.switches.map(changesOn) }));
 $('edit-text').addEventListener('click', () => {
   showInput($('input').hidden);
   if (!$('input').hidden) $('source').focus();
@@ -197,8 +260,9 @@ $('input-cancel').addEventListener('click', () => {
   $('edit-text').focus();
 });
 $('start-over').addEventListener('click', () => {
-  Object.assign(state, { switches: [], units: [], active: 0, selected: null, filter: null, models: new Map() });
+  Object.assign(state, { switches: [], after: [], before: null, pairs: [], units: [], active: 0, selected: null, filter: null, models: new Map() });
   $('source').value = '';
+  $('before').value = '';
   showError('');
   render();
   showInput(true);

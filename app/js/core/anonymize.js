@@ -54,6 +54,7 @@ export function anonymizeAll(switches, { hostname = false, addresses = false, de
       ...port,
       description: descriptions ? null : clean(port.description),
       ip: clean(port.ip),
+      settings: null, statusName: null,
       configLines: [], statusLine: null, briefLine: null, unknownLines: [],
     })),
     vlans: sw.vlans.map((vlan) => ({ ...vlan, name: vlanNames ? null : clean(vlan.name) })),

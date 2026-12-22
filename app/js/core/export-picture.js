@@ -15,12 +15,12 @@ const text = (x, y, content, attrs = {}) => h('text', { x, y, 'font-family': FON
 const shorten = (s, max) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
 
 /**
- * units: [{ sw, fronts }], one entry per switch.
+ * units: [{ sw, fronts, changed }], one entry per switch. changed: port IDs.
  * words: { title, subtitle, state(key), vlans, noName, label(sw, front), describe(port, sw) }.
  */
 export function drawPicture(units, colors, words) {
-  const groups = units.map(({ sw, fronts }, u) => fronts.map((front, i) => drawFront(front, {
-    colors, id: `front${u}-${i}`, title: words.label(sw, front), label: words.label(sw, front), describe: (port) => words.describe(port, sw),
+  const groups = units.map(({ sw, fronts, changed = new Set() }, u) => fronts.map((front, i) => drawFront(front, {
+    colors, changed, id: `front${u}-${i}`, title: words.label(sw, front), label: words.label(sw, front), describe: (port) => words.describe(port, sw),
   })));
   const drawings = groups.flat();
   const vlans = mergeVlans(units.map((u) => u.sw));
@@ -47,6 +47,7 @@ export function drawPicture(units, colors, words) {
   const ports = slots.map((s) => s.port).filter(Boolean);
   const key = [...STATES.map((state) => [state, state, ports.filter((p) => p.state === state).length]),
     ['trunk', 'trunk', ports.filter((p) => p.mode === 'trunk').length],
+    ['changed', 'changed', units.reduce((sum, u) => sum + u.sw.ports.filter((p) => p.kind === 'front' && u.changed?.has(p.id)).length, 0)],
     // A socket the model has but the text does not mention.
     ['unknown', 'absent', slots.length - ports.length]].filter(([, , n]) => n);
   y += 6;
