@@ -64,7 +64,7 @@ export default {
   'model.label': 'Model',
   'model.auto': 'From the text',
   'model.autoFound': 'From the text: {model}',
-  'model.none': 'Not in the text, drawn by port numbers',
+  'model.none': 'Not in the text',
   'model.added': (v) => `${v.model}: ${count(v.n, 'port is', 'ports are')} not in the text and shown with a question mark.`,
   'model.misfit': 'The text contains ports that {model} does not have. The picture follows the text.',
 

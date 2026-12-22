@@ -67,7 +67,7 @@ export default {
   'model.label': 'Modell',
   'model.auto': 'Aus dem Text',
   'model.autoFound': 'Aus dem Text: {model}',
-  'model.none': 'Nicht im Text, nach Portnummern gezeichnet',
+  'model.none': 'Nicht im Text',
   'model.added': (v) => `${v.model}: ${count(v.n, 'Port steht', 'Ports stehen')} nicht im Text und ${v.n === 1 ? 'ist' : 'sind'} mit Fragezeichen gezeichnet.`,
   'model.misfit': 'Im Text stehen Ports, die {model} nicht hat. Das Bild richtet sich nach dem Text.',
 
