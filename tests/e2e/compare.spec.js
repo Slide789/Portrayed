@@ -15,7 +15,7 @@ test('changes are listed in plain words and marked in the picture', async ({ pag
   await expect(page.locator('#changes-summary')).toContainText('12 ports have changed, and 1 VLAN.');
   const both = page.locator('.change', { hasText: 'Gi1/0/19' });
   await expect(both).toContainText('Gi1/0/20');
-  await expect(both).toContainText('VLAN: VLAN 10 (Buero) before, VLAN 20 (Verwaltung) now');
+  await expect(both).toContainText('VLAN: was VLAN 10 (Buero), now VLAN 20 (Verwaltung)');
   await expect(page.locator('#changes')).toContainText('Allowed VLANs: 70 added');
   await expect(page.locator('[data-key=changed] b')).toHaveText('11');
   await expect(port(page, 'Gi1/0/19')).toHaveAttribute('aria-label', /Changed$/);
