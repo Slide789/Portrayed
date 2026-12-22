@@ -25,6 +25,12 @@ for (const name of Object.keys(EXAMPLES)) {
     const out = dump(analyze(raw)) + redactText(raw);
     for (const secret of EXAMPLE_SECRETS) assert.ok(!out.includes(secret), secret);
   });
+
+  // The text field holds the redacted text, which is then analysed.
+  test(`${name}: the redacted text gives the same picture as the original`, async () => {
+    const raw = await read(name);
+    assert.equal(dump(analyze(redactText(raw))), dump(analyze(raw)));
+  });
 }
 
 test('every listed secret really occurs in an example', async () => {

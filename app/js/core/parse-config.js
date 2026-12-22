@@ -3,6 +3,7 @@
 // Every line ends up in one of three groups: used (it changes the picture or
 // the details), known (a normal command that has nothing to do with ports) or
 // unknown. Unknown lines are shown to the user instead of being dropped.
+import { GLOBAL_ONLY } from './clean.js';
 import { parsePortName, parsePortRange } from './ports.js';
 import { ALL_VLANS, addVlans, parseVlanId, parseVlanList, removeVlans } from './vlans.js';
 
@@ -19,10 +20,6 @@ const KNOWN_GLOBAL = new Set(`aaa access-list access-session alias archive arp a
   spanning-tree ssh stackwise-virtual stack-mac stack-power standby subscriber switch system table-map tacacs
   tacacs-server telemetry template time-range transceiver tftp-server udld uplink upgrade username vrf vstack
   vtp wsma wireless zone mvrp mvr`.split(/\s+/));
-
-// Commands that may start a line at the left edge. Needed only when a paste
-// has lost its indentation and "interface" blocks have to be cut by content.
-const GLOBAL_ONLY = /^(?:!|interface\s|vlan\s+\d|line\s|router\s|hostname\s|end\s*$|version\s|aaa\s|username\s|enable\s|snmp-server\s|ntp\s|logging\s+(?:host|buffered|trap|console|source)|(?:tacacs|radius)(?:-server)?\s|banner\s|control-plane|vtp\s|boot[\s-]|crypto\s|clock\s|service\s|switch\s+\d|redundancy|spanning-tree\s+(?:mode|extend|vlan\s+\S+\s+priority|portfast\s+(?:edge\s+)?(?:default|bpduguard\s+default|bpdufilter\s+default)|loopguard\s+default)|ip\s+(?:http|ssh|domain|name-server|default-gateway|route|access-list|routing|classless|forward-protocol|dhcp\s+snooping\s+vlan|tacacs|radius|sla|scp)|no\s+(?:ip\s+(?:http|domain|routing|source-route)|service|aaa|vstack|logging\s+console)|access-list\s|monitor\s+session|errdisable\s|lldp\s+run|cdp\s+run|class-map|policy-map|vstack)/i;
 
 const ON = (key) => (port) => { port[key] = true; };
 
