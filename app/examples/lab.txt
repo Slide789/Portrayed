@@ -1,0 +1,149 @@
+!
+version 15.0
+no service password-encryption
+!
+hostname Labor-SW1
+!
+enable password Azubi2024!
+!
+vtp mode transparent
+!
+vlan 100,110,120
+!
+spanning-tree mode pvst
+!
+interface FastEthernet0/1
+ description Uebungsplatz 1
+ switchport access vlan 100
+ switchport mode access
+!
+interface FastEthernet0/2
+ description Uebungsplatz 2
+ switchport access vlan 100
+ switchport mode access
+!
+interface FastEthernet0/3
+ description Uebungsplatz 3
+ switchport access vlan 100
+ switchport mode access
+!
+interface FastEthernet0/4
+ description Uebungsplatz 4
+ switchport access vlan 100
+ switchport mode access
+!
+interface FastEthernet0/5
+ description Uebungsplatz 5
+ switchport access vlan 100
+ switchport mode access
+!
+interface FastEthernet0/6
+ description Uebungsplatz 6
+ switchport access vlan 100
+ switchport mode access
+!
+interface FastEthernet0/7
+ description Uebungsplatz 7
+ switchport access vlan 100
+ switchport mode access
+!
+interface FastEthernet0/8
+ description Uebungsplatz 8
+ switchport access vlan 100
+ switchport mode access
+!
+interface FastEthernet0/9
+ description Uebungsplatz 9
+ switchport access vlan 110
+ switchport mode access
+!
+interface FastEthernet0/10
+ description Uebungsplatz 10
+ switchport access vlan 110
+ switchport mode access
+!
+interface FastEthernet0/11
+ description Uebungsplatz 11
+ switchport access vlan 110
+ switchport mode access
+!
+interface FastEthernet0/12
+ description Uebungsplatz 12
+ switchport access vlan 110
+ switchport mode access
+!
+interface FastEthernet0/13
+ description Uebungsplatz 13
+ switchport access vlan 110
+ switchport mode access
+!
+interface FastEthernet0/14
+ description Uebungsplatz 14
+ switchport access vlan 110
+ switchport mode access
+!
+interface FastEthernet0/15
+ description Azubi-Server
+ switchport access vlan 120
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/16
+ description Azubi-Server
+ switchport access vlan 120
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/17
+ description Kabeltest
+ switchport mode dynamic desirable
+!
+interface FastEthernet0/18
+!
+interface FastEthernet0/19
+!
+interface FastEthernet0/20
+!
+interface FastEthernet0/21
+ shutdown
+!
+interface FastEthernet0/22
+ shutdown
+!
+interface FastEthernet0/23
+ shutdown
+!
+interface FastEthernet0/24
+ shutdown
+!
+interface GigabitEthernet0/1
+ description Zum Hausnetz
+ switchport mode trunk
+!
+interface GigabitEthernet0/2
+ description Zu Labor-SW2
+ switchport trunk allowed vlan 100-120
+ switchport mode trunk
+!
+interface Vlan1
+ ip address 203.0.113.21 255.255.255.0
+!
+ip default-gateway 203.0.113.1
+ip http server
+!
+snmp-server community labor-lesen RO
+!
+banner motd ^C
+  Labor-SW1#  Nur fuer Auszubildende
+^C
+!
+line con 0
+line vty 0 4
+ password cisco123lab
+ login
+ transport input telnet
+line vty 5 15
+ password 7 02050D4808095E731F
+ login
+!
+end
