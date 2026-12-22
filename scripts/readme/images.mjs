@@ -37,7 +37,7 @@ async function banner(lang) {
     @font-face{font-family:Atkinson;font-weight:400;src:${await font('atkinson-hyperlegible-next-latin-400.woff2')}}
     @font-face{font-family:Atkinson;font-weight:700;src:${await font('atkinson-hyperlegible-next-latin-700.woff2')}}
     *{box-sizing:border-box;margin:0}
-    body{width:1280px;height:600px;overflow:hidden;background:#C3CCD4;color:#1A2127;font:20px/1.45 Atkinson}
+    body{width:1280px;height:600px;overflow:hidden;background:#E6E0EB;color:#1D1822;font:20px/1.45 Atkinson}
     .top{display:grid;grid-template-columns:1fr 470px;gap:56px;padding:44px 60px 0}
     .name{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:700}
     .name svg{width:46px;height:46px}
@@ -80,7 +80,7 @@ const jobs = ['en', 'de'].flatMap((lang) => [
   () => shot(lang, 'overview-light', { steps: click('Gi1/0/19'), until: '#details' }),
   () => shot(lang, 'overview-dark', { theme: 'dark', steps: click('Gi1/0/19'), until: '#details' }),
   () => shot(lang, 'hints', { steps: (page) => page.click('#hint-portfastNoGuard summary'), until: '#hint-portfastNoGuard' }),
-  () => shot(lang, 'stack', { example: 'stack', steps: (page) => page.click('[data-vlan="60"]'), until: '#key' }),
+  () => shot(lang, 'stack', { example: 'stack', steps: (page) => page.click('[data-vlan="60"]'), until: '#rack' }),
   () => shot(lang, 'compare', { steps: async (page) => { await page.click('#compare-open'); await page.click('#before-example'); await page.waitForSelector('#changes li'); }, until: '.change:nth-child(5)' }),
   () => shot(lang, 'mobile', { width: 400, height: 860, theme: 'dark', steps: async (page) => { await click('Gi1/0/1')(page); } }),
 ]);
