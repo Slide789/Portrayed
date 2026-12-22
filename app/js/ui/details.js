@@ -2,6 +2,7 @@
 import { t } from '../i18n.js';
 import { describePort } from '../core/describe.js';
 import { formatVlanList } from '../core/vlans.js';
+import { portHints } from './hints.js';
 import { $, el } from './dom.js';
 
 function factText({ key, vars = {} }) {
@@ -16,7 +17,7 @@ function originalLines(lines, unknown) {
     odd.has(n) && el('span', { class: 'code-note' }, t('details.notUnderstood')))));
 }
 
-export function showDetails(port, sw, { slotMates = [], onSelect }) {
+export function showDetails(port, sw, { slotMates = [], hints = [], onSelect }) {
   const box = $('details-body');
   if (!port) {
     box.replaceChildren(el('p', { class: 'quiet' }, t('details.empty')));
@@ -34,6 +35,7 @@ export function showDetails(port, sw, { slotMates = [], onSelect }) {
       el('dd', {}, values.map((v) => el('span', { class: v.key.startsWith('source.') ? 'quiet' : null }, factText(v)))),
     ])),
     slotMates.length > 0 && el('p', { class: 'slot-mates' }, t('details.sameSlot'), ' ', slotMates.map((p) => el('button', { type: 'button', class: 'btn btn-small', onclick: () => onSelect(p.id) }, p.id))),
+    portHints(hints, port.id),
     el('h4', {}, t('details.lines')),
     originalLines(lines, port.unknownLines),
   ].filter(Boolean));

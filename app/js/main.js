@@ -11,11 +11,13 @@ import { setupInput, showError } from './ui/input.js';
 import { SwitchView } from './ui/switch-view.js';
 import { showDetails } from './ui/details.js';
 import { showNotices, showTables, showUnknown, showVlans } from './ui/lists.js';
+import { showHints } from './ui/hints.js';
 import { $, el } from './ui/dom.js';
 
 const state = {
   sw: null, // the analysed switch, already redacted
   fronts: [],
+  hints: [],
   colors: new Map(),
   model: '', // chosen by hand, '' = from the text
   selected: null, // port ID
@@ -60,6 +62,7 @@ function render() {
   showVlans(sw, state.colors, toggleFilter);
   showTables(sw, state.colors, selectPort);
   showUnknown(sw);
+  state.hints = showHints(sw, { onSelect: selectPort, onFilter: toggleFilter });
   renderDetails();
   applyFilter();
 }
@@ -85,7 +88,7 @@ function renderDetails() {
   const port = state.sw.ports.find((p) => p.id === state.selected) ?? null;
   const slot = state.fronts.flatMap((f) => [...f.down, ...f.up]).find((s) => s.port && [s.port, ...s.others].includes(port));
   const slotMates = slot ? [slot.port, ...slot.others].filter((p) => p !== port) : [];
-  showDetails(port, state.sw, { slotMates, onSelect: selectPort });
+  showDetails(port, state.sw, { slotMates, hints: state.hints, onSelect: selectPort });
   view.select(slot?.port.id ?? null);
 }
 

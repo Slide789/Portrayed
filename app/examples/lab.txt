@@ -132,6 +132,7 @@ ip default-gateway 203.0.113.1
 ip http server
 !
 snmp-server community labor-lesen RO
+snmp-server community public RO
 !
 banner motd ^C
   Labor-SW1#  Nur fuer Auszubildende

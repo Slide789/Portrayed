@@ -5,6 +5,10 @@
 // When in doubt, too much is removed rather than too little. The number of
 // lines stays the same, and redacting twice changes nothing.
 export const REDACTED = '<redacted>';
+// SNMP communities called "public" or "private" are known to everybody. The
+// value is hidden like any other, but the hints need to know about it.
+export const REDACTED_DEFAULT = '<redacted:default>';
+const DEFAULT_COMMUNITY = /^(\s*snmp-server\s+community\s+(?:0\s+)?)"?(?:public|private)"?(?=\s|$)/i;
 
 // The type digit of a password ("7", "9") is not secret and useful to know.
 const TYPE = String.raw`(?:(?:0|4|5|6|7|8|9|10)\s+)?`;
@@ -13,7 +17,7 @@ const VALUE = String.raw`(?:"[^"]*"|\S+)`;
 // The lookahead with \\1 makes "before" atomic: once it has matched as much as
 // it can, it is not shortened again. Without it, "password 7 <redacted>" would
 // match a second time with "7" taken for the password.
-const rule = (before, after = VALUE) => new RegExp(`(?=(${before}))\\1(?!<redacted>)(?:${after})`, 'gi');
+const rule = (before, after = VALUE) => new RegExp(`(?=(${before}))\\1(?!<redacted(?::default)?>)(?:${after})`, 'gi');
 
 // Every rule keeps group 1 and replaces the rest of the match.
 const COMMAND_RULES = [
@@ -63,7 +67,7 @@ const DUPLICATES = new RegExp(`${REDACTED}(?:\\s*${REDACTED})+`, 'g');
 const TABLE_ROW = /^(?:[A-Za-z]{2,}[\d/]+\s.*\s(?:connected|notconnect|disabled|err-disabled|inactive|suspended|monitoring)\s|\d{1,4}\s.*\s(?:active|suspended|act\/\w+|sus\/\w+)(?:\s|$))/;
 
 export function redactLine(line) {
-  let out = line;
+  let out = line.replace(DEFAULT_COMMUNITY, `$1${REDACTED_DEFAULT}`);
   for (const re of TABLE_ROW.test(line) ? ANYWHERE_RULES : [...COMMAND_RULES, ...ANYWHERE_RULES]) {
     out = out.replace(re, (match, before) => `${before}${REDACTED}`);
   }

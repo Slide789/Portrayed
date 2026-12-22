@@ -128,7 +128,7 @@ function lab() {
     c.push('!');
   }
   c.push('interface GigabitEthernet0/1', ' description Zum Hausnetz', ' switchport mode trunk', '!', 'interface GigabitEthernet0/2', ' description Zu Labor-SW2', ' switchport trunk allowed vlan 100-120', ' switchport mode trunk', '!',
-    'interface Vlan1', ' ip address 203.0.113.21 255.255.255.0', '!', 'ip default-gateway 203.0.113.1', 'ip http server', '!', 'snmp-server community labor-lesen RO', '!',
+    'interface Vlan1', ' ip address 203.0.113.21 255.255.255.0', '!', 'ip default-gateway 203.0.113.1', 'ip http server', '!', 'snmp-server community labor-lesen RO', 'snmp-server community public RO', '!',
     'banner motd ^C', '  Labor-SW1#  Nur fuer Auszubildende', '^C', '!', 'line con 0', 'line vty 0 4', ' password cisco123lab', ' login', ' transport input telnet', 'line vty 5 15', ' password 7 02050D4808095E731F', ' login', '!', 'end');
   return `${c.join('\n')}\n`;
 }
