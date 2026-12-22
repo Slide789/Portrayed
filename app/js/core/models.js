@@ -131,6 +131,15 @@ export const MODELS = FAMILIES.flatMap(([family, rows]) => rows
   })))
   .sort((a, b) => a.down - b.down || a.id.localeCompare(b.id)));
 
+/**
+ * Models whose drawing was compared with the front panel figures in Cisco's
+ * hardware installation guides. All others have the right number of ports, but
+ * their arrangement is generic, and the app says so.
+ */
+const CHECKED = new Set([]);
+
+export const isChecked = (model) => CHECKED.has(model.id);
+
 const byId = new Map(MODELS.map((m) => [m.id, m]));
 
 export function getModel(id) {

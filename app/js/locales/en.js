@@ -66,6 +66,7 @@ export default {
   'model.autoFound': 'From the text: {model}',
   'model.none': 'Not in the text',
   'model.added': (v) => `${v.model}: ${count(v.n, 'port is', 'ports are')} not in the text and shown with a question mark.`,
+  'model.unchecked': 'The number of ports of {model} comes from Cisco’s data sheets. The arrangement on the front has not been compared with the real device yet.',
   'model.misfit': 'The text contains ports that {model} does not have. The picture follows the text.',
 
   'notice.noStatus': 'The link state is unknown. Add the output of “show interfaces status” to see which ports are connected right now.',
