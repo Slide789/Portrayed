@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>portrayed – see your switch from its show output</title>
+  <meta name="description" content="Paste the output of a Cisco switch and see its front: VLANs, trunks, free ports. Runs entirely in your browser. Not affiliated with Cisco.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F7F8F9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171C21" media="(prefers-color-scheme: dark)">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/barlow-condensed-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#rack" data-i18n="app.skip">Skip to the switch</a>
+
+  <header class="masthead">
+    <div class="wrap">
+      <div class="brand">
+        <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#6E2A58"/><rect x="10.5" y="10.5" width="43" height="43" rx="3" fill="none" stroke="#fff" stroke-width="4"/><path d="M19 20h26v15h-5v5h-4v5h-8v-5h-4v-5h-5z" fill="#fff"/><path d="M23.500 20v6M27.750 20v6M32 20v6M36.250 20v6M40.500 20v6" stroke="#6E2A58" stroke-width="2"/></svg>
+        <h1>portrayed</h1>
+      </div>
+      <p class="local-note" data-i18n="app.local">Runs entirely in your browser. Nothing is uploaded.</p>
+      <div class="masthead-side">
+        <button type="button" class="btn btn-small btn-quiet" data-privacy aria-haspopup="dialog" data-i18n="privacy.open">Privacy</button>
+        <button type="button" class="btn btn-small" id="lang-toggle" data-i18n-label="app.languageLabel"><span class="label-long" data-i18n="app.language">Deutsch</span><span class="label-short" data-i18n="app.languageShort" aria-hidden="true">DE</span></button>
+        <div class="theme-switch" role="group" data-i18n-label="theme.label" id="theme-switch">
+        <button type="button" data-theme-choice="system" aria-pressed="true" data-i18n-label="theme.system" data-i18n-title="theme.system"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 14h6" stroke="currentColor" stroke-width="1.5"/></svg></button>
+        <button type="button" data-theme-choice="light" aria-pressed="false" data-i18n-label="theme.light" data-i18n-title="theme.light"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3" stroke="currentColor" stroke-width="1.5"/></svg></button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false" data-i18n-label="theme.dark" data-i18n-title="theme.dark"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+      </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage" aria-labelledby="switch-name">
+      <div class="wrap">
+        <div class="stage-head">
+          <div class="stage-title">
+            <h2 id="switch-name" tabindex="-1">Paste the output of a Cisco switch and see its front.</h2>
+            <p id="switch-facts"></p>
+          </div>
+          <div class="stage-tools" id="switch-tools" hidden>
+            <div class="field">
+              <label for="model" data-i18n="model.label">Model</label>
+              <select id="model" class="input"></select>
+            </div>
+            <button type="button" class="btn" id="edit-text" aria-controls="input" data-i18n="input.edit">Add or change text</button>
+            <button type="button" class="btn" id="start-over" data-i18n="input.new">Start over</button>
+          </div>
+        </div>
+        <div id="rack"></div>
+        <ul class="key" id="key" data-i18n-label="state.title" hidden></ul>
+      </div>
+    </section>
+
+    <section class="input-panel wrap" id="input" aria-labelledby="input-title">
+      <div class="input-grid">
+        <form id="input-form" novalidate>
+          <h2 id="input-title"><label for="source" data-i18n="input.title">Paste the output of your switch</label></h2>
+          <p class="quiet" id="input-hint" data-i18n="input.hint"></p>
+          <textarea id="source" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="input-hint input-error" data-i18n-placeholder="input.placeholder"></textarea>
+          <p class="error" id="input-error" role="alert" hidden></p>
+          <div class="row">
+            <button type="submit" class="btn btn-primary" data-i18n="input.draw">Draw switch</button>
+            <button type="button" class="btn" id="open-file" data-i18n="input.file">Open file</button>
+            <input type="file" id="file" accept=".txt,.log,.cfg,.conf,text/plain" multiple hidden>
+            <button type="button" class="btn btn-quiet" id="input-cancel" data-i18n="input.cancel" hidden>Back to the switch</button>
+          </div>
+          <div class="examples">
+            <p data-i18n="input.examples">Or try a made-up example:</p>
+            <div class="row">
+              <button type="button" class="btn btn-small" data-example="office" data-i18n="input.example.office">Office, 48 ports</button>
+              <button type="button" class="btn btn-small" data-example="lab" data-i18n="input.example.lab">Training lab, configuration only</button>
+              <button type="button" class="btn btn-small" data-example="capture" data-i18n="input.example.capture">Messy, cut-off terminal log</button>
+            </div>
+          </div>
+        </form>
+        <div>
+          <ul class="commands">
+            <li><code>show running-config</code><span><span class="visually-hidden">: </span><b data-i18n="input.required">needed</b>, <span class="inline" data-i18n="input.cmdRun"></span></span></li>
+            <li><code>show interfaces status</code><span><span class="visually-hidden">: </span><b data-i18n="input.optional">optional</b>, <span class="inline" data-i18n="input.cmdStatus"></span></span></li>
+            <li><code>show vlan brief</code><span><span class="visually-hidden">: </span><b data-i18n="input.optional">optional</b>, <span class="inline" data-i18n="input.cmdVlan"></span></span></li>
+            <li><code>show version</code><span><span class="visually-hidden">: </span><b data-i18n="input.optional">optional</b>, <span class="inline" data-i18n="input.cmdVersion"></span></span></li>
+          </ul>
+          <div class="row"><button type="button" class="btn btn-small" id="copy-commands" data-i18n="input.copy">Copy all four commands</button></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap" id="result" hidden>
+      <ul class="notices" id="notices" hidden></ul>
+      <div class="columns">
+        <section class="panel" id="details" tabindex="-1" aria-labelledby="details-title">
+          <h2 id="details-title" data-i18n="details.title">Port details</h2>
+          <div id="details-body"></div>
+        </section>
+        <section class="panel" aria-labelledby="vlans-title">
+          <div class="finder">
+            <label for="search" data-i18n="filter.search">Search ports</label>
+            <input type="search" id="search" class="input" autocomplete="off" spellcheck="false" data-i18n-placeholder="filter.placeholder">
+            <div class="filter-line"><p id="filter-text" role="status"></p><button type="button" class="btn btn-small" id="filter-clear" data-i18n="filter.clear" hidden>Show all</button></div>
+          </div>
+          <h2 id="vlans-title" data-i18n="vlans.title">VLANs</h2>
+          <p class="quiet" id="vlans-hint"></p>
+          <ul id="vlan-list"></ul>
+        </section>
+      </div>
+      <div class="folds">
+        <details id="ports"><summary id="ports-title"></summary><div id="ports-body"></div></details>
+        <details id="other"><summary id="other-title"></summary><div id="other-body"></div></details>
+        <details id="unknown"><summary id="unknown-title"></summary><div id="unknown-body"></div></details>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer"><div class="wrap"><p data-i18n="app.disclaimer">Not affiliated with Cisco.</p><button type="button" class="link" data-privacy aria-haspopup="dialog" data-i18n="privacy.open">Privacy</button></div></footer>
+
+  <dialog id="privacy" aria-labelledby="privacy-title">
+    <h2 id="privacy-title" data-i18n="privacy.title">Privacy</h2>
+    <p data-i18n="privacy.text"></p>
+    <p data-i18n="privacy.secrets"></p>
+    <p data-i18n="privacy.requests"></p>
+    <button type="button" class="btn btn-primary" id="privacy-close" data-i18n="app.close">Close</button>
+  </dialog>
+  <div id="announcer" class="visually-hidden" aria-live="polite"></div>
+  <div id="toast" role="status"></div>
+</body>
+</html>
